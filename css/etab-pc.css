@@ -1,4 +1,4 @@
-/* v153 : partie administrateur sur PC / tablette — page plus large, cartes en colonnes, graphiques côte à côte.
+/* v153 (corrigé v154) : partie administrateur sur PC / tablette — page plus large, cartes en colonnes, graphiques côte à côte.
    Téléphone (< 900 px) : aucun changement. */
 @media (min-width:900px){
   main{max-width:1120px}
@@ -9,7 +9,9 @@
   #view>.card:has(table,.kpis,.tb2,.gr),#view>.card:has(table){grid-column:1/-1}
   .kpis{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   .ge{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  .ge>*:has(table),.ge>.ge-full{grid-column:1/-1}
+  /* v154 : chaque graphique contient un tableau de données masqué (.ch-sr, pour les lecteurs d'écran) : il ne doit pas forcer la pleine largeur,
+     sinon les graphiques ne se placent jamais côte à côte et s'étirent sur toute la page. Seul un vrai tableau visible garde la pleine largeur. */
+  .ge>*:has(table):not(:has(.ch-sr)),.ge>.ge-full{grid-column:1/-1}
   .pc-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
   .tc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
