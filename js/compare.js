@@ -5,7 +5,7 @@ function cmIsT(k){return k.charAt(0)==="T";}
 function cmMonthsData(c){
   var s={};
   Object.keys(c.records).forEach(function(k){if(Object.keys(c.records[k]).length)s[grMonth(k)]=1;});
-  evs(c).forEach(function(e){if(e.d)s[grMonth(e.d)]=1;});
+  evsC(c).forEach(function(e){if(e.d)s[grMonth(e.d)]=1;});
   return Object.keys(s).sort();
 }
 /* Tous les mois proposés : toute l'année scolaire (septembre à juin) + les autres mois ayant des données */
@@ -21,7 +21,7 @@ var CM_TR={T1:"Trimestre 1 (sept. – déc.)",T2:"Trimestre 2 (janv. – mars)",
 function cmTrData(c){
   var s={};
   Object.keys(c.records).forEach(function(k){if(Object.keys(c.records[k]).length)s["T"+autoTr(k)]=1;});
-  evs(c).forEach(function(e){if(e.d||e.tr)s["T"+trOf(e)]=1;});
+  evsC(c).forEach(function(e){if(e.d||e.tr)s["T"+trOf(e)]=1;});
   return Object.keys(s).sort();
 }
 function cmLabel(m){if(CM_TR[m])return CM_TR[m];var p=m.split("-"),t=new Date(+p[0],+p[1]-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1);}
@@ -36,7 +36,7 @@ function cmStats(c,m){
   });
   var inM=function(e){return cmIsT(m)?"T"+trOf(e)===m:grMonth(e.d||"")===m;},av=grStuAvgs(c,inM),hw=grHw(c,inM);
   return{per:per,pres:n?(n-a)/n*100:null,a:n?a:null,r:n?r:null,calls:calls||null,
-    avg:grMean(av),succ:grSuccess(av),hw:hw?hw.p:null,ne:evs(c).filter(inM).length||null};
+    avg:grMean(av),succ:grSuccess(av),hw:hw?hw.p:null,ne:evsC(c).filter(inM).length||null};
 }
 function cmFmt(v,u){
   if(v===null||v===undefined)return"–";

@@ -67,7 +67,7 @@ document.getElementById("view").addEventListener("click",function(e){
 
 /* Fiche élève : sa courbe comparée à la moyenne de la classe */
 function ficheProg(c,s){
-  var E=evs(c).filter(function(e){return e.s&&typeof e.s[s.id]==="number"&&e.m>0;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
+  var E=evsC(c).filter(function(e){return e.s&&typeof e.s[s.id]==="number"&&e.m>0;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
   if(E.length<2)return'<div class="card"><h2>Progression</h2><p class="sub" style="margin:0">Le graphique apparaît à partir de deux notes.</p></div>';
   var lab=E.map(function(e){return fmt(e.d);});
   var me=E.map(function(e){var v=n20(e,e.s[s.id]);return{v:v,t:e.t+" : "+nf(v)+" / 20"};});
@@ -79,10 +79,10 @@ function ficheProg(c,s){
 }
 
 /* Page Notes : moyenne de la classe évaluation après évaluation */
-function classeProg(c,E){
+function classeProg(c,E,titre,pref){
   var L=E.filter(function(e){return evStat(e,c).n>0;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
   if(L.length<2)return"";
   var pts=L.map(function(e){var v=evAvg20(e,c);return{v:v,t:e.t+" : "+nf(v)+" / 20"};});
   var S=[{n:"Moyenne de la classe",cls:"s1",pts:pts,lab:true}];
-  return'<div class="card"><h2>Progression de la classe</h2>'+pgChart(L.map(function(e){return fmt(e.d);}),S,"Moyenne de la classe sur 20 : "+pts.map(function(p,i){return fmt(L[i].d)+" "+nf(p.v);}).join(", "),"progression-"+c.name)+'<p class="sub" style="margin:8px 0 0">Moyenne de chaque évaluation, ramenée sur 20.</p></div>';
+  return'<div class="card"><h2>'+(titre||"Progression de la classe")+'</h2>'+pgChart(L.map(function(e){return fmt(e.d);}),S,"Moyenne de la classe sur 20 : "+pts.map(function(p,i){return fmt(L[i].d)+" "+nf(p.v);}).join(", "),(pref||"progression-")+c.name)+'<p class="sub" style="margin:8px 0 0">Moyenne de chaque évaluation, ramenée sur 20.</p></div>';
 }

@@ -29,7 +29,7 @@ function stTrendTxt(t){return t.k==="flat"?"Notes stables":t.k==="up"?"En progr�
 
 /* Notes de l'élève dans l'ordre des dates, avec la moyenne de la classe à chaque évaluation (si au moins 2 notes saisies) */
 function stEvals(c,id){
-  return evs(c).filter(function(e){return e.s&&typeof e.s[id]==="number"&&e.m>0;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;}).map(function(e){
+  return evsC(c).filter(function(e){return e.s&&typeof e.s[id]==="number"&&e.m>0;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;}).map(function(e){
     return{t:e.t,v:n20(e,e.s[id]),cls:evStat(e,c).n>=2?evAvg20(e,c):null};
   });
 }

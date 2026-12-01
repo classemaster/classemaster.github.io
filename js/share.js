@@ -28,7 +28,7 @@ function shSnap(c,s){
   var N=[],H={r:0,l:0,n:0};
   evs(c).slice().sort(function(x,y){return(x.d||"")<(y.d||"")?1:-1;}).forEach(function(e){
     var v=e.s&&e.s[s.id];
-    if(typeof v==="number"&&e.m>0){
+    if(typeof v==="number"&&e.m>0&&!evIsEx(e)){
       var all=[];c.students.forEach(function(x){var w=e.s[x.id];if(typeof w==="number")all.push(w);});
       N.push({t:e.t||"Évaluation",d:e.d||"",n:v,m:e.m,k:e.k===undefined?1:e.k,c:all.length?Math.round(grMean(all)*100)/100:null});
     }
@@ -43,7 +43,7 @@ function shSnap(c,s){
   if(lc)o.lc=lc;                                               /* date du dernier appel de la classe */
   if((c.tt||[]).length)o.tt=c.tt.slice(0,30).map(function(x){return[x.d,x.s,x.e];});   /* séances de la semaine : jour, début, fin */
   var EV=[];
-  evs(c).forEach(function(e){if(!(e.m>0)||!e.d)return;var g=0;c.students.forEach(function(x){if(e.s&&typeof e.s[x.id]==="number")g++;});EV.push([e.d,g]);});
+  evsC(c).forEach(function(e){if(!(e.m>0)||!e.d)return;var g=0;c.students.forEach(function(x){if(e.s&&typeof e.s[x.id]==="number")g++;});EV.push([e.d,g]);});
   if(EV.length){EV.sort(function(x,y){return x[0]<y[0]?1:x[0]>y[0]?-1:0;});o.ev={ne:c.students.length,l:EV.slice(0,40)};}   /* évaluations : date, élèves notés */
   var D=obList(c,s.id).filter(function(x){return x.k==="avt"||x.k==="inc"||x.k==="grv";}).slice(0,20).map(function(x){return{d:x.d,k:x.k,t:String(x.t||"").slice(0,300)};});
   if(D.length)o.dis=D;                                         /* avertissements et incidents signalés à l'administration */

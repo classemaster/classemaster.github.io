@@ -29,7 +29,7 @@ function rcOpt(o){o=o||{};return{places:!!o.places,comps:o.comps!==false,tous:!!
 function rcBlancs(){var a=[],i;for(i=0;i<RC.maxDev;i++)a.push({id:"v"+i,t:"",s:{}});return a;}
 function rcDevoirs(c,p,o){
   var op=rcOpt(o);
-  return evs(c).filter(function(e){return(typeof p!=="number"||trOf(e)===p)&&(op.comps||!evIsComp(e))&&e.s&&Object.keys(e.s).some(function(k){return typeof e.s[k]==="number";});})
+  return evsC(c).filter(function(e){return(typeof p!=="number"||trOf(e)===p)&&(op.comps||!evIsComp(e))&&e.s&&Object.keys(e.s).some(function(k){return typeof e.s[k]==="number";});})
     .sort(function(a,b){return(evIsComp(a)?1:0)-(evIsComp(b)?1:0)||(a.d<b.d?-1:a.d>b.d?1:(a.id<b.id?-1:1));});
 }
 /* Largeur d’une colonne de devoir quand il y en a n sur le feuillet : 60 pt, resserrée jusqu’à 39 pt pour 8 devoirs */

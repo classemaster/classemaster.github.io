@@ -18,7 +18,7 @@ function sAvg(c,id,p){
     return a.length?a.reduce(function(t,x){return t+x;},0)/a.length:null;
   }
   var w=0,t=0;
-  evs(c).forEach(function(e){
+  evsC(c).forEach(function(e){
     if(typeof p==="number"&&trOf(e)!==p)return;
     var v=e.s&&e.s[id];
     if(typeof v==="number"&&e.m>0){var k=e.k===undefined?1:e.k;t+=v/e.m*20*k;w+=k;}

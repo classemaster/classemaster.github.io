@@ -13,7 +13,7 @@ function grAddDays(k,n){var p=k.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);d.set
 /* moyenne /20 d'un élève sur les évaluations retenues par pred (pondérée par le coefficient) */
 function grAvgOf(c,id,pred){
   var w=0,t=0;
-  evs(c).forEach(function(e){
+  evsC(c).forEach(function(e){
     if(pred&&!pred(e))return;
     var v=e.s&&e.s[id];
     if(typeof v==="number"&&e.m>0){var k=e.k===undefined?1:e.k;t+=v/e.m*20*k;w+=k;}
@@ -34,7 +34,7 @@ function grPres(c,pred){
 /* devoirs rendus (%) : « rendu » ou « en retard » comptent comme rendus */
 function grHw(c,pred){
   var ok=0,all=0;
-  evs(c).forEach(function(e){
+  evsC(c).forEach(function(e){
     if(!e.h||(pred&&!pred(e)))return;
     c.students.forEach(function(s){var v=rdOf(e,s.id);if(v==="r"||v==="l"){ok++;all++;}else if(v==="n")all++;});
   });
@@ -45,7 +45,7 @@ function grMonths(cs){
   var s={};
   cs.forEach(function(c){
     Object.keys(c.records).forEach(function(k){if(Object.keys(c.records[k]).length)s[grMonth(k)]=1;});
-    evs(c).forEach(function(e){if(e.d)s[grMonth(e.d)]=1;});
+    evsC(c).forEach(function(e){if(e.d)s[grMonth(e.d)]=1;});
   });
   return Object.keys(s).sort().slice(-6);
 }
@@ -81,7 +81,7 @@ function grArchOf(c){
 }
 /* Série « an passé » : même mois (ou même semaine ISO) de l'archive ; null si l'archive n'a pas assez de points */
 function grPastSeries(c,keys,mode,color,noFill){
-  var ar=grArchOf(c);if(!ar||!evs(ar).length)return null;
+  var ar=grArchOf(c);if(!ar||!evsC(ar).length)return null;
   var raw=keys.map(function(k){
     return grR1(grMean(grStuAvgs(ar,function(e){
       return mode==="m"?grMonth(e.d).slice(5)===k.slice(5):grIsoWeek(grMonday(e.d))===grIsoWeek(k);
@@ -123,7 +123,7 @@ var GR_B={
   line:function(c,P){
     var wk=[],cur=grMonday(today());
     for(var i=11;i>=0;i--)wk.push(grAddDays(cur,-7*i));
-    var cs=[c].concat(liveCls().filter(function(x){return x!==c&&x.students.length&&evs(x).length;})).slice(0,3);
+    var cs=[c].concat(liveCls().filter(function(x){return x!==c&&x.students.length&&evsC(x).length;})).slice(0,6);
     var raw=cs.map(function(x){return wk.map(function(w){return grR1(grMean(grStuAvgs(x,function(e){return grMonday(e.d)===w;})));});});
     var has=cs.map(function(x,j){return raw[j].some(function(v){return v!==null;});});
     if(has.some(Boolean)){cs=cs.filter(function(x,j){return has[j];});raw=raw.filter(function(x,j){return has[j];});}
@@ -147,7 +147,7 @@ var GR_B={
   },
   months:function(c,P){
     /* v100 : jusqu'à 6 classes ; un mois sans note reste vide (rien n'est recopié d'un autre mois) */
-    var cs=[c].concat(liveCls().filter(function(x){return x!==c&&x.students.length&&evs(x).length;})).slice(0,6);
+    var cs=[c].concat(liveCls().filter(function(x){return x!==c&&x.students.length&&evsC(x).length;})).slice(0,6);
     var ms=grMonths(cs);
     var raw=cs.map(function(x){return ms.map(function(m){return grR1(grMean(grStuAvgs(x,function(e){return grMonth(e.d)===m;})));});});
     var keep=ms.map(function(m,i){return raw.some(function(r){return r[i]!==null;});});
@@ -183,7 +183,7 @@ var GR_B={
       goal:{value:c.students.length,label:"Effectif"}};
   },
   rings:function(c,P){
-    var pg=pgStat(c),hw=grHw(c),E=evs(c),done=E.filter(function(e){return c.students.some(function(s){return e.s&&typeof e.s[s.id]==="number";});}).length;
+    var pg=pgStat(c),hw=grHw(c),E=evsC(c),done=E.filter(function(e){return c.students.some(function(s){return e.s&&typeof e.s[s.id]==="number";});}).length;
     return{title:"Avancement",rings:[
       {label:"Leçons faites",value:pg.n,goal:pg.total,color:P[2]},
       {label:"Devoirs rendus",value:hw?hw.ok:0,goal:hw?hw.all:0,color:P[5]},

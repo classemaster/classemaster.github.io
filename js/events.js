@@ -9,6 +9,11 @@ document.getElementById("view").addEventListener("click",function(e){
     var mx=parseFloat((prompt("Note sur combien ?","20")||"").replace(",","."));if(!(mx>0))mx=20;
     var comp=confirm("Cette évaluation est-elle une composition ?\n\nOK = Composition · Annuler = Devoir"),ne={id:uid(),t:ti.trim(),d:today(),m:mx,k:1,s:{}};if(comp)ne.ty="c";var id=ne.id;evs(c).push(ne);evid=id;save();view="eval";render();window.scrollTo(0,0);return;
   }
+  if(t.id==="newex"){
+    var tx=prompt("Titre de l’exercice d’application (ex. Exercice du cours sur les fractions)");if(!tx||!tx.trim())return;
+    var mxx=parseFloat((prompt("Note sur combien ?","10")||"").replace(",","."));if(!(mxx>0))mxx=10;
+    var nx={id:uid(),t:tx.trim(),d:today(),m:mxx,k:1,s:{},ty:"x"};evs(c).push(nx);evid=nx.id;save();view="eval";render();window.scrollTo(0,0);return;
+  }
   var eb=t.closest("[data-ev]");
   if(eb){evid=eb.dataset.ev;view="eval";render();window.scrollTo(0,0);return;}
   if(t.id==="delev"&&confirm("Supprimer cette évaluation ?")){var ev0=evs(c).find(function(x){return x.id===evid;});delItem(c,"ev",evid,ev0?ev0.t:"Évaluation");view="notes";render();window.scrollTo(0,0);}
@@ -26,7 +31,7 @@ document.getElementById("view").addEventListener("input",function(e){
   else if(t.id==="evd"){if(!t.value)return;ev.d=t.value;}
   else if(t.id==="evm"){var m=parseFloat(t.value);if(!(m>0))return;ev.m=m;}
   else if(t.id==="evk"){var k=parseFloat(t.value);if(!(k>=0))return;ev.k=k;}
-  else if(t.id==="evty"){if(t.value==="c")ev.ty="c";else delete ev.ty;}
+  else if(t.id==="evty"){if(t.value==="c"||t.value==="x")ev.ty=t.value;else delete ev.ty;save();var y0=window.scrollY;render();window.scrollTo(0,y0);return;}
   else if(t.id==="evtr"){if(t.value)ev.tr=+t.value;else delete ev.tr;}
   else return;
   save();var st=document.getElementById("evs");if(st)st.textContent=evLine(ev,c);var sx=document.getElementById("evst");if(sx)sx.innerHTML=evStatsHTML(ev,c);

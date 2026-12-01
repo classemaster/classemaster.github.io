@@ -17,7 +17,7 @@ function ficheBulletin(c,s){
 var brs=null,brPl=false,brCp=true;   /* relevé paysage : « Inclure les places » (décoché) et « Inclure les compositions » (coché) */
 function brsVal(){return brs===null?"p:"+bpOf():brs;}
 function brsOpts(c,sel){
-  var E=evs(c).slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0;});
+  var E=evsC(c).slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0;});
   function o(v,t){return'<option value="'+v+'"'+(v===sel?" selected":"")+'>'+t+'</option>';}
   return'<optgroup label="Par période">'+o("p:","Toutes les évaluations (tous les trimestres)")+o("p:1","Trimestre 1")+o("p:2","Trimestre 2")+o("p:3","Trimestre 3")+o("p:A","Moyenne annuelle (T1 + T2 + T3)")+'</optgroup>'+
     '<optgroup label="Relevé de notes en paysage (A4)">'+o("k:1","Relevé paysage · Trimestre 1")+o("k:2","Relevé paysage · Trimestre 2")+o("k:3","Relevé paysage · Trimestre 3")+o("k:","Relevé paysage · toutes les évaluations")+o("k:T","Relevé paysage · les 3 trimestres (3 sections)")+o("k:V","Cahier vierge (sans notes, à remplir à la main)")+'</optgroup>'+(E.length?'<optgroup label="Un devoir précis">'+E.map(function(e){return o("e:"+e.id,esc(e.t)+" · "+esc(fmt(e.d))+" · sur "+nf(e.m));}).join("")+'</optgroup>':"");
@@ -51,7 +51,7 @@ function perTitle(p,ref){
   return p==="A"?"Bilan annuel – Année scolaire "+y:"Trimestre "+p+" – Année scolaire "+y;
 }
 /* Date de référence pour l’année scolaire : dernière évaluation, sinon aujourd’hui */
-function refDate(c){var d=evs(c).map(function(e){return e.d;}).sort().pop();return d||today();}
+function refDate(c){var d=evsC(c).map(function(e){return e.d;}).sort().pop();return d||today();}
 
 /* Une page de bulletin pour un élève */
 function bulletinPage(c,s,p,ctx){
@@ -74,7 +74,7 @@ function bulletinPage(c,s,p,ctx){
       o+=pdLine(40,y-6,555,y-6,0.3);y-=19;
     });
   }else{
-    var E=evs(c).filter(function(e){return trOf(e)===p;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
+    var E=evsC(c).filter(function(e){return trOf(e)===p;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
     var rh=E.length>16?14:18,sz=E.length>16?8.5:10,max=E.length>16?22:16;
     o+=pdRect(40,y-6,515,20,PDF_SOFT);
     o+=pdTx(46,y,"Date",9,1)+pdTx(112,y,"Évaluation",9,1)+pdTx(310,y,"Note",9,1)+pdTx(365,y,"Coef.",9,1)+pdTx(412,y,"Note /20",9,1)+pdTx(478,y,"Moy. classe",9,1);

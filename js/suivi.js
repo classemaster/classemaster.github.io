@@ -5,7 +5,7 @@ function sigOf(c,s){
   if(T.r>0&&o.r>=T.r)out.push({c:"k-dif",t:o.r+" retard"+(o.r>1?"s":"")});
   var nd=0;evs(c).forEach(function(e){if(e.h&&inRange(e.d)&&rdOf(e,s.id)==="n")nd++;});
   if(T.d>0&&nd>=T.d)out.push({c:"k-dif",t:nd+" devoir"+(nd>1?"s":"")+" non rendu"+(nd>1?"s":"")});
-  var L=evs(c).filter(function(e){return e.s&&typeof e.s[s.id]==="number"&&e.m>0}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).map(function(e){return e.s[s.id]/e.m*20;});
+  var L=evsC(c).filter(function(e){return e.s&&typeof e.s[s.id]==="number"&&e.m>0}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).map(function(e){return e.s[s.id]/e.m*20;});
   if(L.length>=3){
     var l2=(L[L.length-1]+L[L.length-2])/2,pr=L.slice(0,-2),pv=pr.reduce(function(t,x){return t+x},0)/pr.length;
     if(pv-l2>=2)out.push({c:"k-cmp",t:"notes en baisse ("+nf(pv)+" → "+nf(l2)+")"});
