@@ -12,11 +12,12 @@
 
   function load(){
     aff=null;cls=[];mat=[];loadErr="";old=null;E.render();
-    var k=0;function done(){if(++k===4)E.render();}
+    var k=0;function done(){if(++k===5)E.render();}
     sb.rpc("etab_affectations_liste",{p_etab:E.ET.id}).then(function(r){if(r.error){loadErr=E.fail(r.error);aff=[];}else aff=r.data||[];done();},function(){loadErr="Pas d’internet.";aff=[];done();});
     sb.rpc("etab_classes_liste",{p_etab:E.ET.id}).then(function(r){cls=r.error?[]:(r.data||[]).filter(function(c){return!c.archivee;}).sort(function(a,b){return E.sortCls(a.nom,b.nom);});done();},function(){done();});
     sb.rpc("etab_matieres_liste",{p_etab:E.ET.id}).then(function(r){mat=r.error?[]:(r.data||[]);done();},function(){done();});
     sb.rpc("admin_assignments",{p_etab:E.ET.id}).then(function(r){old=r.error?[]:(r.data||[]);done();},function(){old=[];done();});
+    E.loadStudents("id,class_label",function(){done();});
   }
   /* recharge seulement la liste des anciens accès */
   function loadOld(){
@@ -135,7 +136,7 @@
   function hue(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%360;return h;}
   function nbEleves(A){
     if(!E.rows||!E.rows.length)return"–";
-    var seen={},n=0;A.forEach(function(a){var k=E.nrm(a.classe||"");if(seen[k])return;seen[k]=1;n+=E.rows.filter(function(r){return E.nrm(r.class_label||"")===k;}).length;});
+    var ck=function(x){return E.nrm(x||"").replace(/[^a-z0-9]+/g,"");},seen={},n=0;A.forEach(function(a){var k=ck(a.classe);if(seen[k])return;seen[k]=1;n+=E.rows.filter(function(r){return ck(r.class_label)===k;}).length;});
     return n;
   }
   var BADGE='<svg viewBox="0 0 24 24" width="21" height="21" role="img" aria-label="Chef d’établissement"><g fill="#1D9BF0"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><rect x="3.5" y="3.5" width="17" height="17" rx="3" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="8.6"/></g><path d="M7.9 12.3l2.8 2.8 5.5-5.9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -169,10 +170,10 @@
   function shrink(file,done){
     var img=new Image(),u=URL.createObjectURL(file);
     img.onload=function(){
-      var W=320,H=240,c=document.createElement("canvas");c.width=W;c.height=H;
+      var W=640,H=480,c=document.createElement("canvas");c.width=W;c.height=H;
       var r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r,x=c.getContext("2d");
-      x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);
-      var q=.75,d=c.toDataURL("image/jpeg",q);while(d.length>110000&&q>.35){q-=.1;d=c.toDataURL("image/jpeg",q);}
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);
+      var q=.86,d=c.toDataURL("image/jpeg",q);while(d.length>130000&&q>.4){q-=.06;d=c.toDataURL("image/jpeg",q);}
       done(d);
     };
     img.onerror=function(){URL.revokeObjectURL(u);E.say("Image illisible : choisissez une photo (JPEG, PNG…).");};
@@ -205,7 +206,7 @@
     h+='<input type="file" id="phof" accept="image/*" hidden><h3 class="dh">Équipe ('+team.length+')</h3>';
     if(!mat.length&&team.length)h+='<p class="sub">Aucune matière définie : ouvrez la rubrique « Matières » pour en ajouter. Vous pouvez aussi affecter une classe sans matière.</p>';
     if(!team.length)h+='<p class="sub">Aucun enseignant pour le moment. Donnez-leur le code de l’établissement (rubrique « Paramètres ») : ils apparaîtront ici.</p>';
-    team.forEach(function(m){h+=teacherHtml(m,dup);});
+    if(team.length)h+='<div class="tc-grid">'+team.map(function(m){return teacherHtml(m,dup);}).join("")+'</div>';
     h+=oldHtml();
     return h;
   }

@@ -233,9 +233,17 @@ var Etab=(function(){
     banner();
   }
   /* Dessine la page : le contenu vient de cfg.render(), puis cfg.after() branche les boutons */
+  /* PC : les lignes consécutives (.dr, .st, .mrow, .stc) sont regroupées pour s'afficher en colonnes ; sans effet sur téléphone */
+  function pcRows(v){
+    var run=[];
+    function flush(){if(run.length>1){var w=document.createElement("div");w.className="pc-rows";v.insertBefore(w,run[0]);run.forEach(function(n){w.appendChild(n);});}run=[];}
+    Array.prototype.slice.call(v.children).forEach(function(n){if(n.matches&&n.matches(".dr,.st,.mrow,.stc"))run.push(n);else flush();});
+    flush();
+  }
   E.render=function(){
     var v=document.getElementById("view");if(!v||!E.cfg)return;
     v.innerHTML=E.cfg.render();
+    pcRows(v);
     if(E.cfg.after)try{E.cfg.after(v);}catch(e){}
     lock(v);banner();
   };
