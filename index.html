@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://wnlsxtmekyvtizdwxxuc.supabase.co wss://wnlsxtmekyvtizdwxxuc.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Classe Master : appel, absences et notes pour enseignants</title>
+<meta name="description" content="Classe Master : l’application gratuite pour enseignants. Faites l’appel en quelques secondes, suivez les absences et retards, saisissez les notes et partagez le bilan de vos classes.">
+<meta name="keywords" content="Classe Master, appel, présence, absences, retards, notes, enseignant, école, classe, Congo, Brazzaville">
+<meta name="author" content="MPOUCK Digital Agency">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://classemaster.github.io/">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="Classe Master">
+<meta name="apple-mobile-web-app-title" content="Classe Master">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Classe Master">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Classe Master : appel, absences et notes pour enseignants">
+<meta property="og:description" content="Classe Master : l’application gratuite pour enseignants. Faites l’appel en quelques secondes, suivez les absences et retards, saisissez les notes et partagez le bilan de vos classes.">
+<meta property="og:image" content="https://classemaster.github.io/icons/icon-512.png">
+<meta property="og:url" content="https://classemaster.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://classemaster.github.io/icons/icon-512.png">
+<meta name="twitter:title" content="Classe Master">
+<meta name="twitter:description" content="Classe Master : l’application gratuite pour enseignants. Faites l’appel en quelques secondes, suivez les absences et retards, saisissez les notes et partagez le bilan de vos classes.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Classe Master","url":"https://classemaster.github.io/","description":"Classe Master : l’application gratuite pour enseignants. Faites l’appel en quelques secondes, suivez les absences et retards, saisissez les notes et partagez le bilan de vos classes.","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"XAF"},"author":{"@type":"Organization","name":"MPOUCK Digital Agency"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Figtree:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/features.css">
+<link rel="stylesheet" href="css/charts.css">
+<link rel="stylesheet" href="css/graphiques.css">
+<link rel="stylesheet" href="css/print.css">
+<link rel="stylesheet" href="css/undo.css">
+<link rel="stylesheet" href="css/liste.css">
+<link rel="stylesheet" href="css/carnet.css">
+<link rel="stylesheet" href="css/design.css">
+<meta name="theme-color" content="#1E3F8A">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <select id="cls" aria-label="Classe"></select>
+  <input type="date" id="dt" aria-label="Date de l’appel">
+  <div class="dchips" id="dchips" hidden><button type="button" class="dchip" data-dchip="0">Aujourd’hui</button><button type="button" class="dchip" data-dchip="1">Hier</button></div>
+</header>
+<nav aria-label="Navigation principale">
+  <button data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg><span>Accueil</span></button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Bilan</span></button>
+  <button data-v="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg><span>Recherche</span></button>
+  <button data-v="compte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c0-4 3.4-6.500 7.500-6.500s7.500 2.500 7.500 6.500"/></svg><span>Compte</span></button>
+  <button type="button" id="thm" data-theme-toggle="1" aria-label="Passer en mode nuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Nuit</span></button>
+</nav>
+<p class="sync" id="sync"></p>
+<div id="pend"></div>
+<div id="view"></div>
+<p class="site-link"><a href="https://classemaster.github.io/" target="_blank" rel="noopener">Classe Master · classemaster.github.io</a></p>
+</main>
+<noscript><p style="padding:24px;font-family:sans-serif">Classe Master nécessite JavaScript. Activez-le puis rechargez la page : <a href="https://classemaster.github.io/">classemaster.github.io</a></p></noscript>
+<div id="lock" class="lock" hidden><div class="card"><h1 style="text-transform:none">Classe Master</h1><p class="sub">Entrez votre code pour continuer.</p><input id="lp" class="pin" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8" placeholder="4 à 8 chiffres" aria-label="Code"><p class="sub" id="lm"></p><button class="btn" id="lgo" style="width:100%">Déverrouiller</button><button class="lnk" id="lfg" style="margin-top:10px">Code oublié ?</button></div></div>
+
+<script src="js/vendor/supabase.js" defer></script>
+<script src="js/graphiques/core.js" defer></script>
+<script src="js/graphiques/donut-chart.js" defer></script>
+<script src="js/graphiques/charts.js" defer></script>
+<script src="js/graphiques/charts-extra.js" defer></script>
+<script src="js/graphiques/charts-more.js" defer></script>
+<script src="js/graphiques.js" defer></script>
+<script src="js/state.js" defer></script>
+<script src="js/supabase.js" defer></script>
+<script src="js/hooks.js" defer></script>
+<script src="js/idb.js" defer></script>
+<script src="js/utils.js" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/liste.js" defer></script>
+<script src="js/nav.js" defer></script>
+<script src="js/appel.js" defer></script>
+<script src="js/telecharger.js" defer></script>
+<script src="js/export.js" defer></script>
+<script src="js/bilan.js" defer></script>
+<script src="js/classes.js" defer></script>
+<script src="js/notes.js" defer></script>
+<script src="js/moyennes.js" defer></script>
+<script src="js/progression.js" defer></script>
+<script src="js/bulletins.js" defer></script>
+<script src="js/releve-cahier.js" defer></script>
+<script src="js/fiche.js" defer></script>
+<script src="js/carnet.js" defer></script>
+<script src="js/cahier.js" defer></script>
+<script src="js/programmes-ens.js" defer></script>
+<script src="js/import.js" defer></script>
+<script src="js/devoirs.js" defer></script>
+<script src="js/suivi.js" defer></script>
+<script src="js/recherche.js" defer></script>
+<script src="js/merge.js" defer></script>
+<script src="js/undo.js" defer></script>
+<script src="js/sync.js" defer></script>
+<script src="js/etab.js" defer></script>
+<script src="js/niveaux.js" defer></script>
+<script src="js/rentree.js" defer></script>
+<script src="js/design.js" defer></script>
+<script src="js/horaires.js" defer></script>
+<script src="js/rappels.js" defer></script>
+<script src="js/observations.js" defer></script>
+<script src="js/parents.js" defer></script>
+<script src="js/share.js" defer></script>
+<script src="js/recues.js" defer></script>
+<script src="js/saisie.js" defer></script>
+<script src="js/compare.js" defer></script>
+<script src="js/archive.js" defer></script>
+<script src="js/events.js" defer></script>
+<script src="js/prevention.js" defer></script>
+<script src="js/annee.js" defer></script>
+<script src="js/stats-eleve.js" defer></script>
+<script src="js/aide.js" defer></script>
+<script src="js/tour.js" defer></script>
+<script src="js/main.js" defer></script>
+<script src="js/maj.js" defer></script>
+<script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>
