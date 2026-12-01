@@ -1,0 +1,22 @@
+/* v153 : partie administrateur sur PC / tablette — page plus large, cartes en colonnes, graphiques côte à côte.
+   Téléphone (< 900 px) : aucun changement. */
+@media (min-width:900px){
+  main{max-width:1120px}
+  .etab-sw{max-width:420px}
+  #view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}
+  #view>*{grid-column:1/-1;min-width:0}
+  #view>.card,#view>.stc{grid-column:auto}
+  #view>.card:has(table,.kpis,.tb2,.gr),#view>.card:has(table){grid-column:1/-1}
+  .kpis{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .ge{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .ge>*:has(table),.ge>.ge-full{grid-column:1/-1}
+  .pc-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+  .tc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1280px){
+  main{max-width:1380px}
+  #view{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ge{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pc-rows{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
