@@ -20,7 +20,7 @@
 .gr-kpi-v{display:flex;align-items:baseline;gap:5px;margin-top:4px;font-size:1.7rem;font-weight:700;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .gr-kpi-v small{font-size:.8rem;font-weight:600;letter-spacing:0;color:var(--mute)}
 .gr-kpi-f{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}
-.gr-kpi-d{display:inline-block;white-space:nowrap;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--pbg);color:var(--p)}
+.gr-kpi-d{display:inline-block;max-width:100%;box-sizing:border-box;padding:3px 9px;border-radius:12px;font-size:.78rem;font-weight:700;line-height:1.25;background:var(--pbg);color:var(--p)}
 .gr-kpi-d.neg{background:var(--abg);color:var(--a)}
 .gr-kpi-s{width:100%;max-width:120px}
 .gr-card{min-width:0;overflow:hidden}
@@ -60,5 +60,5 @@
   main.wide .gr-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
   main.wide .gr-per{max-width:520px}
 }
-.gr-kpi-d.none{background:var(--soft);color:var(--mute);font-weight:600;white-space:normal}
+.gr-kpi-d.none{background:none;padding:0;color:var(--mute);font-weight:600}
 .gr-empty{margin:0;padding:18px 4px;font-size:.88rem;line-height:1.45;color:var(--mute)}
