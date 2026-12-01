@@ -1,0 +1,28 @@
+name: Restaurer
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Code de la bonne version
+        default: 34e706f
+        required: true
+permissions:
+  contents: write
+  pages: write
+jobs:
+  restaurer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          V: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git restore --source="$V" --staged --worktree -- . ':(exclude).github'
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
+          git commit -m "Retour à la version $V"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
