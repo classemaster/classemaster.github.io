@@ -1105,7 +1105,7 @@ t("étape 5 : l'écran d'une évaluation a un choix Type ; il est modifiable et 
   setupRel(); run('evid="e1";D.classes[0].ev[1].ty="c";');
   const h1 = run("renderEval()"), e = rd("js", "events.js");
   run('evid="e2";'); const h2 = run("renderEval()");
-  return /id="evty"/.test(h1) && !/<option value="c" selected>/.test(h1) && /<option value="c" selected>/.test(h2) && /ev\.ty="c";else delete ev\.ty/.test(e) ? true : "écran";
+  return /id="evty"/.test(h1) && !/<option value="c" selected>/.test(h1) && /<option value="c" selected>/.test(h2) && /ev\.ty=t\.value;else delete ev\.ty/.test(e) ? true : "écran";
 });
 t("étape 5 : la liste des évaluations signale une composition et pas un devoir", () => {
   setupRel(); run('D.classes[0].ev[1].ty="c";ntr="";');
@@ -1318,7 +1318,7 @@ const T100 = (() => {
   const E = (d, a, b) => ({ d, m: 20, k: 1, s: { a, b } });
   const mk = (name, evs) => ({ id: name, name, students: S, records: {}, evs });
   const make = (list) => {
-    const c = { console, Math, Date, JSON, Object, Array, String, Number, document: {}, evs: (x) => x.evs, liveCls: () => list, th: () => ({ o: null }), today: () => "2026-11-26",
+    const c = { console, Math, Date, JSON, Object, Array, String, Number, document: {}, evs: (x) => x.evs, evsC: (x) => x.evs, liveCls: () => list, th: () => ({ o: null }), today: () => "2026-11-26",
       nf: (x) => String(x).replace(".", ","), dstr: (d) => d.toISOString().slice(0, 10), isArch: () => false, D: { classes: list }, inRange: () => true, GR: { m: {} } };
     c.window = c; vm.createContext(c); vm.runInContext(src + ";this.GR_B=GR_B;this.GR_R=GR_R;", c); return c;
   };
@@ -2895,5 +2895,27 @@ t("étape 44 : le programme hors ligne n'envoie rien au serveur de plus : une se
 });
 t("étape 44 : fiche de nouveautés v145, mode d'emploi, scripts et cache à jour", () => {
   const nv = fs.readFileSync(path.join(root, "NOUVEAUTES-v145.md"), "utf8"), sw = rd("sw.js");
-  return /hors ligne/i.test(nv) && /étape 44/i.test(nv) && /30 jours/.test(nv) && /étape 44/i.test(rd("supabase", "LISEZ-MOI.md")) && /VERSION="cm-v145"/.test(sw) && /js\/programmes-ens\.js/.test(sw) && /js\/etab-programmes\.js/.test(sw) ? true : "doc";
+  return /hors ligne/i.test(nv) && /étape 44/i.test(nv) && /30 jours/.test(nv) && /étape 44/i.test(rd("supabase", "LISEZ-MOI.md")) && /VERSION="cm-v14[5-9]"/.test(sw) && /js\/programmes-ens\.js/.test(sw) && /js\/etab-programmes\.js/.test(sw) ? true : "doc";
 });
+
+/* ---- v146 : Bilan — courbe hebdomadaire jusqu'à 6 classes, cartes du haut ---- */
+t("v146 : courbe « Moyenne par classe » jusqu'à 6 classes (comme le mois par mois), pastille sans coupure", () => {
+  const g = rd("js", "graphiques.js"), css = rd("css", "graphiques.css");
+  const m = g.match(/line:function\(c,P\)\{[\s\S]*?\.slice\(0,(\d)\)/);
+  return m && m[1] === "6" && /\.gr-kpi-d\{[^}]*max-width:100%/.test(css) && !/\.gr-kpi-d\{[^}]*white-space:nowrap/.test(css) && /VERSION="cm-v14[6-9]"/.test(rd("sw.js")) ? true : "bilan";
+});
+
+/* ---- v147 : exercices d'application (non comptés) ---- */
+t("v147 : un exercice d'application n'entre ni dans la moyenne, ni dans le rang, ni dans le relevé, ni dans le bulletin", () => {
+  const c = '{students:[{id:"a",name:"A"},{id:"b",name:"B"}],records:{},ev:[{id:"e1",t:"Devoir",d:"2026-10-01",m:20,k:1,s:{a:10,b:12}},{id:"e2",t:"Exo",d:"2026-10-05",m:10,k:5,ty:"x",s:{a:10,b:0}}]}';
+  const avg = run(`sAvg(${c},"a","")`), avgB = run(`sAvg(${c},"b","")`);
+  const evx = run(`evsX(${c}).length`), evc = run(`evsC(${c}).length`);
+  const releve = rd("js", "releve-cahier.js"), bul = rd("js", "bulletins.js");
+  return avg === 10 && avgB === 12 && evx === 1 && evc === 1 && /return evsC\(c\)\.filter\(function\(e\)\{return\(typeof p/.test(releve) && /evsC\(c\)\.filter\(function\(e\)\{return trOf\(e\)===p;\}\)/.test(bul) ? true : JSON.stringify({ avg, avgB, evx, evc });
+});
+t("v147 : création d'un exercice d'application, choix Type, liste séparée et carte sur la fiche élève", () => {
+  setupRel(); run('D.classes[0].ev[1].ty="x";ntr="";evid="e2";');
+  const ev = rd("js", "events.js"), liste = run("notesCore()"), ecran = run("renderEval()");
+  return /id="newex"/.test(liste) && /ty:"x"/.test(ev) && /Exercices d’application/.test(liste) && /non compté/.test(liste) && /<option value="x" selected>/.test(ecran) && !/id="evk"/.test(ecran) && /function ficheExos/.test(rd("js", "notes.js")) ? true : "exo";
+});
+t("v147 : cache v147 et fiche de nouveautés", () => /VERSION="cm-v147"/.test(rd("sw.js")) && fs.existsSync(path.join(root, "NOUVEAUTES-v147.md")));
