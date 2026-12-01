@@ -1198,6 +1198,44 @@ t("étape 6 : un titre trop long pour sa colonne est coupé, la police ne descen
   return run("rcTitSz(39,'Composition de fin')") === 6.5 && run("rcMaxCh(39)") === 10 ? true : "min";
 });
 
+/* ---- v154 : les élèves ajoutés après l'affectation suivent la classe ; le chef reçoit ses classes ---- */
+const sqlV154 = rd("supabase", "acces-eleves-v154.sql").split("\n").filter((l) => !/^\s*--/.test(l)).join("\n");
+t("v154 : script SQL — déclencheur d'accès (ajout / changement de classe), enseignants actifs seulement, jamais bloquant, transfert réaffecté", () =>
+  /after insert or update of class_label, classe_id on public\.registry_students/.test(sqlV154) &&
+  /function public\.registry_donner_acces\(\)[\s\S]*security definer set search_path = ''/.test(sqlV154) &&
+  /m\.statut = 'actif'/.test(sqlV154) && /exception when others then\s+return new/.test(sqlV154) &&
+  /revoke all on function public\.registry_donner_acces\(\) from public/.test(sqlV154) &&
+  /create or replace function public\.etab_deplacer_eleves/.test(sqlV154) &&
+  /delete from public\.registry_access a where a\.registry_id = any \(moved\);\s+insert into public\.registry_access/.test(sqlV154) &&
+  (sqlV154.match(/on conflict do nothing/g) || []).length === 3 && !/drop table|truncate/i.test(sqlV154) ? true : "sql");
+t("v154 : cache (v154 ou plus récent), fiche de nouveautés et mode d'emploi du script", () =>
+  /VERSION="cm-v1(5[4-9]|[6-9][0-9])"/.test(rd("sw.js")) && fs.existsSync(path.join(root, "NOUVEAUTES-v154.md")) && /acces-eleves-v154\.sql/.test(rd("supabase", "LISEZ-MOI.md")) ? true : "doc");
+t("v154 : un chef qui s'est affecté des classes les reçoit (appel au serveur, classe manquante créée avec ses élèves, classes locales gardées)", () => {
+  recuBase();
+  run('globalThis.__rpc154="";ETAB.list[0].role="admin";view="compte";navigator.onLine=true;D.classes=[{id:"c1",name:"3e",students:[],records:{}}];D.cur="c1";RECU.busy=false;' +
+    'sb={rpc:function(n){globalThis.__rpc154=n;return{then:function(){}};}};');
+  run("recuLoad")(() => {});
+  const appel = run("globalThis.__rpc154"), locked = run("recuLocked()");
+  run('RECU.busy=false;RECU.list=[{etab_id:"e1",classe_id:"k4",classe:"4e",niveau:"",matieres:["Français"],eleves:[{ref:"ABCDEFGHJK12",name:"Awa Diop"},{ref:"ZYXWVUTSRQ34",name:"Paul Nkoa"}]}];');
+  run("recuApply(true)");
+  const o = JSON.parse(run("JSON.stringify(D.classes)")), q = o.find((x) => x.ca === "k4");
+  recuEnd();
+  return appel === "mes_classes_recues" && locked === false && o.some((x) => x.id === "c1") && q && q.name === "4e" && q.students.length === 2 && !/e\.role===\"admin\"\|\|RECU\.busy/.test(rd("js", "recues.js")) ? true : J({ appel, locked, o });
+});
+t("v154 : bouton « Actualiser mes classes » — enseignant et chef avec classes ; pas en double avec la carte vide, pas sans serveur v88", () => {
+  recuBase(); const a = run("recuRefresh()");
+  run('ETAB.list[0].role="admin"'); const b = run("recuRefresh()");
+  run('ETAB.list[0].role="enseignant";RECU.list=[]'); const c = run("recuRefresh()");
+  run("RECU.ok=false"); const d = run("recuRefresh()");
+  recuEnd(); return /data-recu="1"/.test(a) && /Actualiser mes classes/.test(a) && /data-recu="1"/.test(b) && c === "" && d === "" && /recuRefresh/.test(rd("js", "classes.js"));
+});
+
+t("v155 : rendu PC — le tableau masqué des graphiques (.ch-sr) ne force plus la pleine largeur ; les graphiques se placent côte à côte", () => {
+  const c = rd("css", "etab-pc.css"), sr = rd("js", "graphiques", "core.js");
+  return /\.ge>\*:has\(table\):not\(:has\(\.ch-sr\)\),\.ge>\.ge-full\{grid-column:1\/-1\}/.test(c) && !/\.ge>\*:has\(table\),/.test(c) &&
+    /\.ge\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(c) && /'ch-sr'/.test(sr) && /VERSION="cm-v155"/.test(rd("sw.js")) && fs.existsSync(path.join(root, "NOUVEAUTES-v155.md")) ? true : "css";
+});
+
 Promise.all(pending).then(() => {
   console.log(`\n${ok} tests réussis, ${ko} en échec.`);
   process.exit(ko ? 1 : 0);
