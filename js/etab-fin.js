@@ -117,15 +117,15 @@
     else if(dec.err)h+='<p class="sub">Décisions indisponibles ('+esc(dec.err)+') : exécutez <b>supabase/vie-scolaire-admin.sql</b> dans Supabase. Les propositions restent visibles.</p>';
     else h+='<p class="sub">Les propositions viennent de la moyenne annuelle. Confirmez ou corrigez après le conseil de classe : seules les décisions confirmées sont enregistrées (année '+esc(E.schoolYear())+').</p>';
     var ks=Object.keys(K.PC).sort(E.sortCls);
-    h+=ks.map(function(k){var c=K.PC[k];return'<button type="button" class="dr" data-fcl="'+esc("#"+k)+'" style="display:block"><span style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(k||"(sans classe)")+'</b><span class="tg'+(c.conf>=c.eff?" ok":"")+'">'+c.conf+'/'+c.eff+' confirmées</span></span><small>'+c.p+' passent · '+c.x+' à examiner · '+c.r+' redoublent'+(c.n?' · '+c.n+' non évalués':'')+'</small></button>';}).join("");
-    h+='<label for="fsel">Classe (décisions élève par élève et exports de classe)</label><select id="fsel"><option value="#none">Choisir une classe…</option>'+ks.map(function(k){return'<option value="'+esc("#"+k)+'"'+(fcl!==null&&fcl===k?" selected":"")+'>'+esc(k||"(sans classe)")+'</option>';}).join("")+'</select>';
-    if(fcl!==null){
-      var L=E.rows.filter(function(r){return(r.class_label||"")===fcl;}).sort(function(a,b){return a.name.localeCompare(b.name,"fr");}),off=!dec||dec.err;
-      h+='<div style="margin-top:8px">'+L.map(function(r){
+    function stuList(k){
+      var L=E.rows.filter(function(r){return(r.class_label||"")===k;}).sort(function(a,b){return a.name.localeCompare(b.name,"fr");}),off=!dec||dec.err;
+      return'<div style="margin:2px 0 10px;padding-left:10px;border-left:3px solid var(--line)">'+L.map(function(r){
         var d=finDec(M,r.id);
         return'<div class="dr"><span><b>'+esc(r.name)+'</b><small>moyenne '+nf1(d.a)+' · proposé : '+DL[d.auto]+'</small></span><select data-dec="'+esc(r.id)+'" aria-label="Décision pour '+esc(r.name)+'" style="width:auto;min-width:132px"'+(off?" disabled":"")+'><option value="">Proposé : '+DL[d.auto]+'</option><option value="p"'+(dec&&dec[r.id]==="p"?" selected":"")+'>Passe</option><option value="x"'+(dec&&dec[r.id]==="x"?" selected":"")+'>À examiner</option><option value="r"'+(dec&&dec[r.id]==="r"?" selected":"")+'>Redoublement</option></select></div>';
       }).join("")+'</div>';
     }
+    h+=ks.map(function(k){var c=K.PC[k],op=fcl!==null&&fcl===k;return'<button type="button" class="dr" data-fcl="'+esc("#"+k)+'" aria-expanded="'+op+'" style="display:block;width:100%;text-align:left"><span style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(k||"(sans classe)")+'</b><span style="display:flex;align-items:center;gap:8px"><span class="tg'+(c.conf>=c.eff?" ok":"")+'">'+c.conf+'/'+c.eff+' confirmées</span><span aria-hidden="true">'+(op?"▴":"▾")+'</span></span></span><small>'+c.p+' passent · '+c.x+' à examiner · '+c.r+' redoublent'+(c.n?' · '+c.n+' non évalués':'')+'</small></button>'+(op?stuList(k):"");}).join("");
+    h+='<label for="fsel">Classe (décisions élève par élève et exports de classe)</label><select id="fsel"><option value="#none">Choisir une classe…</option>'+ks.map(function(k){return'<option value="'+esc("#"+k)+'"'+(fcl!==null&&fcl===k?" selected":"")+'>'+esc(k||"(sans classe)")+'</option>';}).join("")+'</select>';
     h+='<h3 class="dh">Exports pour l’inspection et les conseils de classe</h3><p class="sub">Excel : fichier CSV qui s’ouvre dans Excel. PDF : une page de rapport s’ouvre, choisissez « Enregistrer en PDF » dans la fenêtre d’impression.</p>';
     h+='<div class="bs"><button class="btn" id="x-ec">Excel · établissement</button><button class="btn" id="x-ep">PDF · établissement</button></div>';
     h+='<div class="bs"><button class="btn ghost" id="x-cc"'+(fcl===null?" disabled":"")+'>Excel · classe</button><button class="btn ghost" id="x-cp"'+(fcl===null?" disabled":"")+'>PDF · classe</button></div>';
@@ -306,7 +306,7 @@
   function after(v){
     Array.prototype.forEach.call(v.querySelectorAll("[data-vue]"),function(b){b.onclick=function(){setTab(b.getAttribute("data-vue"));};});
     Array.prototype.forEach.call(v.querySelectorAll("[data-per]"),function(b){b.onclick=function(){dper=b.getAttribute("data-per");keep(E.render);};});
-    Array.prototype.forEach.call(v.querySelectorAll("[data-fcl]"),function(b){b.onclick=function(){fcl=b.getAttribute("data-fcl").slice(1);keep(E.render);};});
+    Array.prototype.forEach.call(v.querySelectorAll("[data-fcl]"),function(b){b.onclick=function(){var k=b.getAttribute("data-fcl").slice(1);fcl=(fcl!==null&&fcl===k)?null:k;keep(E.render);};});
     var fs=document.getElementById("fsel");if(fs)fs.onchange=function(){fcl=fs.value==="#none"?null:fs.value.slice(1);keep(E.render);};
     var th=document.getElementById("thr");if(th)th.onchange=function(){var x=parseFloat(th.value);if(x>=5&&x<=15){thr=x;try{localStorage.setItem("cm-seuil",String(x));}catch(e){}}keep(E.render);};
     Array.prototype.forEach.call(v.querySelectorAll("[data-dec]"),function(s){s.onchange=function(){saveDec(s);};});

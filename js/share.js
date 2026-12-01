@@ -200,15 +200,55 @@ document.getElementById("view").addEventListener("click",function(e){
     window.open("https://wa.me/"+(tel||"")+"?text="+encodeURIComponent(txt),"_blank","noopener");
   }
 });
+/* v148 : élèves non liés + dossier le plus proche (proposé après « Lier automatiquement ») */
+var shSug={},shSugDone=false;
+function shTokEq(a,b){
+  if(a===b)return true;
+  if(a.length>=3&&b.length>=3&&(a.indexOf(b)===0||b.indexOf(a)===0))return true;
+  if(a.length<5||b.length<5||Math.abs(a.length-b.length)>1)return false;
+  var i=0,j=0,d=0;
+  while(i<a.length&&j<b.length){
+    if(a[i]===b[j]){i++;j++;continue;}
+    if(++d>1)return false;
+    if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}
+  }
+  return d+(a.length-i)+(b.length-j)<=1;
+}
+function shClosest(name,list){
+  var A=shNameKey(name).split(" "),best=null,bs=0;
+  list.forEach(function(x){
+    var B=shNameKey(x.name).split(" "),n=A.filter(function(t){return B.some(function(u){return shTokEq(t,u);});}).length;
+    if(n>bs){bs=n;best=x;}
+  });
+  return best;
+}
+function shUnlinkedHtml(c){
+  var L=c.students.filter(function(s){return!s.ref;});
+  if(!L.length||(L.length>10&&!shSugDone))return"";
+  return'<div style=\"margin-top:10px\"><p class=\"sub\" style=\"margin:0 0 4px\"><b>Non lié'+(L.length>1?"s":"")+' :</b></p>'+L.map(function(s){
+    var g=shSug[s.id];
+    return'<div class=\"st\" style=\"padding:8px 0\"><b>'+esc(s.name)+'</b>'+(g?'<br><span class=\"sub\" style=\"margin:0\">Dossier le plus proche : <b>'+esc(g.name)+'</b>'+(g.class_label?' ('+esc(g.class_label)+')':"")+'</span><div class=\"bs\" style=\"margin-top:6px\"><button class=\"btn ghost\" data-rfu=\"'+esc(String(s.id))+'\">Lier à ce dossier</button></div>':(shSugDone?'<br><span class=\"sub\" style=\"margin:0\">Aucun dossier proche : demandez à l’administration de le créer, ou corrigez le nom.</span>':""))+'</div>';
+  }).join("")+'</div>';
+}
 /* Carte « Liaison avec l'établissement » de la page Gérer la classe */
 function shRefCard(c){
   var n=c.students.filter(function(s){return s.ref;}).length,t=c.students.length;
   return'<div class="card"><h2>Lien parent unique (établissement)</h2><p class="sub" style="margin-top:0">L’administration crée un code secret pour chaque élève et vous remet une liste <b>Nom;Classe;Réf</b>. Importez-la avec « Importer un fichier Excel ou CSV » : vos élèves sont liés à leur dossier, et le parent reçoit de l’administration un seul lien pour toutes les matières. Vous ne voyez jamais le code.</p>'+
     '<p class="sub" style="margin:0">'+n+' élève'+(n>1?"s":"")+' sur '+t+' '+(n>1?"sont liés":"est lié")+'.</p>'+
-    '<div class="pm-b" style="margin-top:10px"><button class="btn ghost" id="rflink">Lier automatiquement (compte administrateur)</button></div><p class="sub" id="rfmsg" role="status" style="margin:8px 0 0">Si vous êtes aussi l’administrateur, ce bouton lie tous vos élèves à leurs dossiers, sans fichier. Le code n’est jamais lu.</p></div>';
+    '<div class="pm-b" style="margin-top:10px"><button class="btn ghost" id="rflink">Lier automatiquement (compte administrateur)</button></div><p class="sub" id="rfmsg" role="status" style="margin:8px 0 0">Si vous êtes aussi l’administrateur, ce bouton lie tous vos élèves à leurs dossiers, sans fichier. Le code n’est jamais lu.</p>'+shUnlinkedHtml(c)+'</div>';
 }
 function shRfMsg(t){var e=document.getElementById("rfmsg");if(e)e.textContent=t;}
 document.getElementById("view").addEventListener("click",function(e){
+  var u=e.target.closest("[data-rfu]");
+  if(u){
+    var id=u.getAttribute("data-rfu"),done=false;
+    liveCls().forEach(function(c){c.students.forEach(function(s){
+      var g=shSug[s.id];
+      if(!done&&String(s.id)===id&&g&&!s.ref){s.ref=g.ref;if(!s.sh)s.sh=shTok();delete shSug[s.id];done=true;}
+    });});
+    if(done){save();shKick(0,true);render();shRfMsg("Élève lié.");}
+    return;
+  }
   if(!e.target.closest("#rflink"))return;
   if(!shOn()){shRfMsg("Connectez-vous à votre compte (avec internet) pour lier vos élèves.");return;}
   shRfMsg("Lecture des dossiers…");
@@ -219,14 +259,15 @@ document.getElementById("view").addEventListener("click",function(e){
       if(r.error){shRfMsg("Échec : "+frErr(r.error)+(/registry_students|relation|schema/i.test(r.error.message||"")?" — exécutez d’abord supabase/partage-admin.sql dans Supabase.":""));return;}
       reg=reg.concat(r.data||[]);
       if((r.data||[]).length===1000){page(from+1000);return;}
-      var ok=0,no=0;
+      var ok=0,no=0,all={};shSug={};shSugDone=true;
+      liveCls().forEach(function(c){c.students.forEach(function(s){if(s.ref)all[s.ref]=1;});});
       liveCls().forEach(function(c){
         var used={};c.students.forEach(function(s){if(s.ref)used[s.ref]=1;});
         c.students.forEach(function(s){
           if(s.ref)return;
           var k=shNameKey(s.name),m=reg.filter(function(x){return shNameKey(x.name)===k&&!used[x.ref];});
           if(m.length>1)m=m.filter(function(x){return nrm(x.class_label||"")===nrm(c.name);});
-          if(m.length===1){s.ref=m[0].ref;used[s.ref]=1;if(!s.sh)s.sh=shTok();ok++;}else no++;
+          if(m.length===1){s.ref=m[0].ref;used[s.ref]=1;if(!s.sh)s.sh=shTok();all[s.ref]=1;ok++;}else{no++;var g=shClosest(s.name,reg.filter(function(x){return!all[x.ref];}));if(g)shSug[s.id]=g;}
         });
       });
       if(ok){save();shKick(0,true);}

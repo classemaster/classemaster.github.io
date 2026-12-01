@@ -8,7 +8,7 @@
    sans matière on retire toutes les affectations de la classe ; les classes non reçues sont sautées, un échec ne bloque pas les suivantes.
    S'appuie sur le socle js/etab-core.js ; fonctions serveur : etablissements-v60.sql (membres, anciens accès) et classes-matieres-v87.sql (affectations). */
 (function(){
-  var E=Etab,esc=E.esc,aff=null,cls=[],mat=[],loadErr="",old=null,showOld=false,SEL={},LOTOPEN={},LOTMAT={},LOTBUSY=false;
+  var E=Etab,esc=E.esc,aff=null,cls=[],mat=[],loadErr="",old=null,showOld=false,SEL={},LOTOPEN={},TOPEN={},LOTMAT={},LOTBUSY=false;
 
   function load(){
     aff=null;cls=[];mat=[];loadErr="";old=null;E.render();
@@ -130,16 +130,54 @@
   }
   function redraw(){var y=window.scrollY;E.render();window.scrollTo(0,y);}
 
+  /* v150 : carte profil (photo, nom, e-mail, chiffres) ; le bouton ouvre le panneau « classes et accès » */
+  function ini(n){var p=String(n||"?").trim().split(/\s+/);return((p[0]||"?").charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase();}
+  function hue(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%360;return h;}
+  function nbEleves(A){
+    if(!E.rows||!E.rows.length)return"–";
+    var seen={},n=0;A.forEach(function(a){var k=E.nrm(a.classe||"");if(seen[k])return;seen[k]=1;n+=E.rows.filter(function(r){return E.nrm(r.class_label||"")===k;}).length;});
+    return n;
+  }
+  var BADGE='<svg viewBox="0 0 24 24" width="21" height="21" role="img" aria-label="Chef d’établissement"><g fill="#1D9BF0"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><rect x="3.5" y="3.5" width="17" height="17" rx="3" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="8.6"/></g><path d="M7.9 12.3l2.8 2.8 5.5-5.9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var CAM='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>';
   function teacherHtml(m,dup){
-    var moi=E.me&&m.user_id===E.me.id,A=ofUser(m.user_id).sort(function(x,y){return E.sortCls(x.classe,y.classe)||String(x.matiere||"").localeCompare(String(y.matiere||""),"fr");});
-    return'<div class="card"><div class="mi"><b>'+esc(m.nom||m.email)+'</b>'+(m.role==="admin"?' · <span class="tg ok">chef</span>':"")+(moi?" · vous":"")+(dup[(m.nom||"").trim().toLowerCase()]>1?' · <span class="tg bad" title="Plusieurs comptes portent ce nom">même nom</span>':"")+
-      '<br><span class="sub" style="margin:0">'+esc(m.email)+'</span></div>'+
+    var uid=esc(m.user_id),moi=E.me&&m.user_id===E.me.id,A=ofUser(m.user_id).sort(function(x,y){return E.sortCls(x.classe,y.classe)||String(x.matiere||"").localeCompare(String(y.matiere||""),"fr");});
+    var nom=m.nom||m.email,open=!!TOPEN[m.user_id],okp=typeof m.photo==="string"&&m.photo.indexOf("data:image/jpeg;base64,")===0;
+    var kc={},km={};A.forEach(function(a){kc[a.classe_id]=1;if(a.matiere_id)km[a.matiere_id]=1;});
+    var tags=(moi?'<span class="tg">vous</span>':"")+(dup[(m.nom||"").trim().toLowerCase()]>1?'<span class="tg bad" title="Plusieurs comptes portent ce nom">même nom</span>':"");
+    var panel='<div class="tc-panel" id="tp-'+uid+'">'+
       (A.length?A.map(function(a){return'<div class="st" style="padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+esc(a.classe)+'</b> · '+(a.matiere?esc(a.matiere):'<span class="sub">sans matière</span>')+(a.origine==="reprise"?' <span class="tg">reprise</span>':"")+'</span>'+
         '<button class="btn warn" style="min-height:36px;padding:6px 10px" data-un="'+esc(a.user_id)+'|'+esc(a.classe_id)+'|'+esc(a.matiere_id||"")+'">Retirer</button></div>';}).join(""):'<p class="sub" style="margin:8px 0 0">Aucune classe reçue pour le moment.</p>')+
       affectForm(m)+lotPanel(m)+
-      (moi?"":'<div class="mb" style="margin-top:10px"><button class="btn ghost" data-role="'+esc(m.user_id)+'|'+(m.role==="admin"?"enseignant":"admin")+'">'+(m.role==="admin"?"Retirer chef":"Nommer chef")+'</button><button class="btn warn" data-rm="'+esc(m.user_id)+'">Retirer</button></div>')+'</div>';
+      (moi?"":'<div class="mb" style="margin-top:10px"><button class="btn ghost" data-role="'+uid+'|'+(m.role==="admin"?"enseignant":"admin")+'">'+(m.role==="admin"?"Retirer chef":"Nommer chef")+'</button><button class="btn warn" data-rm="'+uid+'">Retirer</button></div>')+'</div>';
+    return'<article class="tc" data-tc="'+uid+'"><div class="tc-ph"><button type="button" class="tc-pic" data-pho="'+uid+'" aria-label="Changer la photo de '+esc(nom)+'" style="background:'+(okp?"#bbb":"linear-gradient(135deg,hsl("+hue(nom)+",45%,45%),hsl("+((hue(nom)+40)%360)+",50%,32%))")+'">'+
+      (okp?'<img src="'+esc(m.photo)+'" alt="Photo de '+esc(nom)+'">':'<span class="tc-ini">'+esc(ini(nom))+'</span>')+'<span class="tc-cam">'+CAM+'</span></button>'+
+      (okp?'<button type="button" class="tc-x" data-phorm="'+uid+'" aria-label="Retirer la photo de '+esc(nom)+'">×</button>':"")+'</div>'+
+      '<h2 class="tc-name">'+esc(nom)+(m.role==="admin"?BADGE:"")+'</h2><p class="tc-bio">'+esc(m.email)+'</p>'+(tags?'<div class="tc-tags">'+tags+'</div>':"")+
+      '<div class="tc-stats"><div class="tc-stat"><div class="tc-val">'+Object.keys(kc).length+'</div><div class="tc-lbl">Classes</div></div><div class="tc-sep"></div><div class="tc-stat"><div class="tc-val">'+Object.keys(km).length+'</div><div class="tc-lbl">Matières</div></div><div class="tc-sep"></div><div class="tc-stat"><div class="tc-val">'+nbEleves(A)+'</div><div class="tc-lbl">Élèves</div></div></div>'+
+      '<button type="button" class="tc-cta" data-tpt="'+uid+'" aria-expanded="'+open+'">'+(open?"Fermer":"Classes et accès")+'</button>'+(open?panel:"")+'</article>';
   }
 
+  /* Photo : redimensionnée sur le téléphone (320×240, JPEG) puis enregistrée en ligne ; le chef peut la remplacer ou la retirer */
+  var PHUID="";
+  function setPhoto(uid,data){
+    E.call("etab_photo",{p_etab:E.ET.id,p_user:uid,p_photo:data||""},function(){
+      var m=E.MEM.filter(function(x){return x.user_id===uid;})[0];if(m)m.photo=data||null;
+      redraw();E.say(data?"Photo enregistrée.":"Photo retirée.");
+    },function(er){if(/etab_photo|function|schema|photo/i.test((er&&er.message)||"")){E.say("Photos indisponibles : exécutez supabase/photos-enseignants-v150.sql dans Supabase.");return true;}});
+  }
+  function shrink(file,done){
+    var img=new Image(),u=URL.createObjectURL(file);
+    img.onload=function(){
+      var W=320,H=240,c=document.createElement("canvas");c.width=W;c.height=H;
+      var r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r,x=c.getContext("2d");
+      x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);
+      var q=.75,d=c.toDataURL("image/jpeg",q);while(d.length>110000&&q>.35){q-=.1;d=c.toDataURL("image/jpeg",q);}
+      done(d);
+    };
+    img.onerror=function(){URL.revokeObjectURL(u);E.say("Image illisible : choisissez une photo (JPEG, PNG…).");};
+    img.src=u;
+  }
 
   /* Un accès « ancien » est un accès aux élèves d'une classe (ou de tous) donné par e-mail avant la v87.
      La liste serveur montre aussi les accès créés par les nouvelles affectations : ceux-là se retirent dans la fiche de l'enseignant, pas ici. */
@@ -164,7 +202,7 @@
     h+=pendingHtml(pend);
     h+='<div class="card"><h2>Validation des nouveaux enseignants</h2><p class="sub" style="margin:0 0 6px">Les nouveaux enseignants doivent être acceptés par vous : <b>'+(E.ET.valider_enseignants?"oui":"non")+'</b></p>'+
       '<div class="bs" style="margin-top:0"><button class="btn ghost" id="evalid">'+(E.ET.valider_enseignants?"Ne plus exiger de validation":"Exiger ma validation")+'</button></div></div>';
-    h+='<h3 class="dh">Équipe ('+team.length+')</h3>';
+    h+='<input type="file" id="phof" accept="image/*" hidden><h3 class="dh">Équipe ('+team.length+')</h3>';
     if(!mat.length&&team.length)h+='<p class="sub">Aucune matière définie : ouvrez la rubrique « Matières » pour en ajouter. Vous pouvez aussi affecter une classe sans matière.</p>';
     if(!team.length)h+='<p class="sub">Aucun enseignant pour le moment. Donnez-leur le code de l’établissement (rubrique « Paramètres ») : ils apparaîtront ici.</p>';
     team.forEach(function(m){h+=teacherHtml(m,dup);});
@@ -188,6 +226,11 @@
       var a={p_etab:E.ET.id,p_user:id,p_classe:c};if(x)a.p_matiere=x;
       E.call("etab_affecter",a,function(){E.say("Classe affectée.");load();});
     };});
+    v.querySelectorAll("[data-tpt]").forEach(function(b){b.onclick=function(){var id=b.getAttribute("data-tpt");TOPEN[id]=!TOPEN[id];redraw();};});
+    v.querySelectorAll("[data-pho]").forEach(function(b){b.onclick=function(){PHUID=b.getAttribute("data-pho");var f=document.getElementById("phof");if(f){f.value="";f.click();}};});
+    v.querySelectorAll("[data-phorm]").forEach(function(b){b.onclick=function(){var id=b.getAttribute("data-phorm");if(confirm("Retirer la photo de cet enseignant ?"))setPhoto(id,"");};});
+    var pf=document.getElementById("phof");
+    if(pf)pf.onchange=function(){var f=pf.files&&pf.files[0];if(!f||!PHUID)return;var id=PHUID;shrink(f,function(d){setPhoto(id,d);});};
     v.querySelectorAll("[data-lotp]").forEach(function(d){d.ontoggle=function(){LOTOPEN[d.getAttribute("data-lotp")]=!!d.open;};});
     v.querySelectorAll("[data-lotc]").forEach(function(b){b.onchange=function(){
       var p=b.getAttribute("data-lotc").split("|"),S=selOf(p[0]);
@@ -250,5 +293,5 @@
     };});
   }
 
-  E.start({page:"enseignants",load:load,render:render,after:after,reset:function(){aff=null;cls=[];mat=[];old=null;SEL={};LOTOPEN={};LOTMAT={};LOTBUSY=false;}});
+  E.start({page:"enseignants",load:load,render:render,after:after,reset:function(){aff=null;cls=[];mat=[];old=null;SEL={};LOTOPEN={};TOPEN={};LOTMAT={};LOTBUSY=false;}});
 })();
