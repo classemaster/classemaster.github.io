@@ -26,3 +26,6 @@
 .ge-scope{margin:10px 0 0;font-size:.82rem;color:var(--mute)}
 .ge-scope b{color:var(--ink);font-weight:600}
 .ge-more{margin-top:8px}
+
+.ge-tog{width:100%;min-height:44px;margin-top:8px}
+.ge-rest[hidden]{display:none}

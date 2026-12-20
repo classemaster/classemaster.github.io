@@ -1,0 +1,53 @@
+/* Page « Rapports » (v156) : formulaire à l'écran, mise en page d'impression A4 paysage calquée sur le modèle Word (Rapport_CEG_vierge.docx). */
+
+/* ---------- Écran : formulaire ---------- */
+#view>.rp-sec{grid-column:1/-1}
+.rp-sec{padding:0 14px}
+.rp-sec>summary{font-weight:700;font-size:1.02rem;cursor:pointer;min-height:48px;display:flex;align-items:center;color:var(--accent)}
+.rp-sec[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+.rp-sec>:last-child{margin-bottom:14px}
+.rp-sec textarea{min-height:84px}
+.rp-h2{font-size:1rem;margin:18px 0 4px;color:var(--ink)}
+.rp-h3{font-size:.95rem;margin:14px 0 2px;color:var(--accent)}
+.rp-sub{font-weight:700;margin:12px 0 4px}
+.rp-ed{display:flex;align-items:center;gap:8px;margin:18px 0 4px}
+.rp-ed span{font-weight:700;flex:none}
+.rp-scroll{overflow-x:auto;margin:6px -4px 4px;padding:0 4px 6px;-webkit-overflow-scrolling:touch}
+.rp-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rp-t{border-collapse:separate;border-spacing:0;font-size:.8rem;min-width:100%}
+.rp-t th,.rp-t td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;background:var(--surface)}
+.rp-t thead th{background:var(--soft);color:var(--accent);padding:7px 8px;font-weight:700;text-align:left;vertical-align:bottom;min-width:84px;border-top:1px solid var(--line)}
+.rp-t tr>*:first-child{border-left:1px solid var(--line)}
+.rp-t .rp-l{background:var(--soft);color:var(--ink);padding:7px 8px;text-align:left;font-weight:600;position:sticky;left:0;z-index:1;min-width:96px;max-width:190px}
+.rp-t thead .rp-l{color:var(--accent);z-index:2}
+.rp-t td input{display:block;border:0;border-radius:0;min-width:84px;width:100%;min-height:40px;padding:7px 8px;background:var(--surface);font-size:.9rem}
+.rp-t td input:focus{outline:2px solid var(--accent);outline-offset:-2px}
+.rp-s td input{min-width:150px}
+.rp-s thead th{min-width:150px}
+
+/* ---------- Impression : A4 paysage, mêmes marges et mêmes styles que le modèle Word ---------- */
+.rpd{display:none}
+@media print{
+  @page{size:A4 landscape;margin:15mm}
+  html,body{background:#fff!important;color:#000}
+  main{max-width:none!important;margin:0!important;padding:0!important}
+  .rpd{display:block;color:#000;background:#fff;font:10pt/1.25 Calibri,Carlito,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rpd h1,.rpd h2,.rpd h3,.rpd h4{font-family:Cambria,Caladea,Georgia,"Times New Roman",serif;break-after:avoid;page-break-after:avoid}
+  .rpd .rpd-title{font-size:26pt;font-weight:400;line-height:1.1;margin:0 0 15pt;padding-bottom:4pt;border-bottom:1pt solid #4F81BD;color:#17365D}
+  .rpd .rpd-h1{font-size:14pt;font-weight:700;color:#365F91;margin:24pt 0 0}
+  .rpd .rpd-h2{font-size:13pt;font-weight:700;color:#4F81BD;margin:10pt 0 0}
+  .rpd .rpd-h3{font-size:10pt;font-weight:700;color:#4F81BD;margin:10pt 0 0}
+  .rpd .rpd-p{margin:0 0 4pt;color:#000;overflow-wrap:anywhere}
+  .rpd .rpd-sig{margin-top:18pt}
+  .rpd .rpd-lines{margin:2pt 0 6pt;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 5.2mm,#999 5.2mm,#999 5.5mm)}
+  .rpd .rpd-t{width:100%;border-collapse:collapse;margin:6pt 0 8pt;color:#000;table-layout:auto}
+  .rpd .rpd-t th,.rpd .rpd-t td{border:.5pt solid #000;padding:1.2mm 1.5mm;text-align:left;vertical-align:top;font-size:9pt;overflow-wrap:break-word;background:#fff;color:#000}
+  .rpd .rpd-t td{overflow-wrap:anywhere}
+  .rpd .rpd-t td:first-child:not(:last-child){overflow-wrap:break-word}
+  .rpd .rpd-t th{font-weight:700}
+  .rpd .rpd-t.l th,.rpd .rpd-t.l td{font-size:7.5pt;padding:1mm}
+  .rpd .rpd-t.xl th,.rpd .rpd-t.xl td{font-size:6.5pt;padding:.8mm}
+  .rpd .rpd-t.bl td{height:8mm}
+  .rpd .rpd-t thead{display:table-header-group}
+  .rpd .rpd-t tr{break-inside:avoid;page-break-inside:avoid}
+}

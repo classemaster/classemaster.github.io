@@ -1,0 +1,27 @@
+body{margin:0;background:var(--bg);color:var(--ink)}
+#fa{max-width:1000px;margin:auto;padding:14px}
+h1{text-transform:none;font-size:1.3rem;line-height:1.2;margin:10px 0 12px}
+.back{min-height:40px;padding:0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pan{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.pt{font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts #new{grid-column:1/-1}
+.pan .btn{width:100%;min-height:44px}
+.pan select{min-height:44px}
+.pan2{margin:12px 0;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.pan2 label{display:grid;gap:4px;font-size:.82rem;color:var(--mute)}
+.pan2 input{color:var(--ink);font-weight:600}
+.hd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+
+input,select{width:100%;padding:8px;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.sc{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:640px;background:var(--surface);font-size:.85rem}
+th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;padding:4px 8px;box-shadow:1px 0 0 var(--line)}
+thead th{font-size:.74rem;line-height:1.15}
+th,td{border:1px solid var(--line);padding:4px;text-align:center}
+td input{min-width:48px;padding:6px 2px;text-align:center}td.t input{min-width:190px;text-align:left}
+.err{color:var(--a)}
+@media print{@page{size:landscape;margin:10mm}
+:root,:root[data-theme]{--bg:#fff;--surface:#fff;--ink:#000;--line:#000}
+.bar,.pan,.back,.err{display:none}.pan2{border:0;padding:0;margin:0}th:first-child{position:static;box-shadow:none}.sc{overflow:visible}table{min-width:0;font-size:12px}
+input,select{border:0;padding:0;appearance:none}td input,td.t input{min-width:0;width:100%}}
