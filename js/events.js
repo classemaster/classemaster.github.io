@@ -78,14 +78,14 @@ document.getElementById("view").addEventListener("click",function(e){
     if(!li||!lw){amsg(le,"Entrez votre e-mail et votre mot de passe.");return;}
     t.disabled=true;amsg(le,"");
     if(!sb){offlineLogin(li,lw,le,t);return;}
-    withTimeout(sb.auth.signInWithPassword({email:li,password:lw}),8000).then(function(r){
+    withTimeout(sb.auth.signInWithPassword({email:li,password:lw}),25000).then(function(r){
       if(r.error){
-        if(netErr(r.error)){offlineLogin(li,lw,le,t);return;}
+        if(netErr(r.error)){offlineLogin(li,lw,le,t,true);return;}
         t.disabled=false;
         if(r.error.code==="invalid_credentials"){fails++;if(fails>=5){until=Date.now()+30000;fails=0;}}amsg(le,authErr(r.error));return;
       }
       t.disabled=false;fails=0;var lu=userFrom(r.data.user);setCred(lu,lw);enter(lu);
-    },function(){offlineLogin(li,lw,le,t);});
+    },function(){offlineLogin(li,lw,le,t,true);});
     return;
   }
   if(t.id==="lfp"){
@@ -109,7 +109,7 @@ document.getElementById("view").addEventListener("click",function(e){
     amsg(er,"");t.disabled=true;
     if(!sb){offlineSignup(nm,si,p1,er,t);return;}
     freshNext=true;
-    withTimeout(sb.auth.signUp({email:si,password:p1,options:{data:{name:nm,school:""}}}),8000).then(function(r){
+    withTimeout(sb.auth.signUp({email:si,password:p1,options:{data:{name:nm,school:""}}}),25000).then(function(r){
       if(r.error&&netErr(r.error)){offlineSignup(nm,si,p1,er,t);return;}
       t.disabled=false;
       if(r.error){freshNext=false;amsg(er,authErr(r.error));return;}

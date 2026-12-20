@@ -212,9 +212,10 @@ function offlineSignup(nm,email,pw,er,btn){
     showDialog("Compte créé hors ligne","Vos données sont enregistrées sur cet appareil. Dès que vous serez connecté à internet, appuyez sur « Finaliser » pour les sauvegarder en ligne.","J’ai compris");
   });
 }
-function offlineLogin(email,pw,el,btn){
+function offlineLogin(email,pw,el,btn,tried){
   var u=ACC.users.find(function(x){return x.login===email&&x.h2});
-  if(!u){btn.disabled=false;amsg(el,"Pas de connexion internet. Hors ligne, seuls les comptes déjà utilisés sur cet appareil peuvent se connecter.");return;}
+  /* tried = une vraie tentative en ligne vient d’échouer (réseau lent ou serveur injoignable) : message adapté */
+  if(!u){btn.disabled=false;amsg(el,tried&&navigator.onLine!==false?"Le serveur ne répond pas (connexion lente ou instable). Vérifiez votre réseau puis réessayez dans un instant.":"Pas de connexion internet. Hors ligne, seuls les comptes déjà utilisés sur cet appareil peuvent se connecter.");return;}
   checkCred(u,pw).then(function(ok){
     btn.disabled=false;
     if(!ok){fails++;if(fails>=5){until=Date.now()+30000;fails=0;}amsg(el,"E-mail ou mot de passe incorrect.");return;}
