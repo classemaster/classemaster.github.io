@@ -1,5 +1,5 @@
-/* Annuler et récupérer : message « Annuler » après chaque suppression + corbeille de 7 jours sur l'appareil */
-var TRASH_DAYS=7,TRASH_MAX=60,toastT=null;
+/* Annuler et récupérer : message « Annuler » après chaque suppression + corbeille de 30 jours sur l'appareil */
+var TRASH_DAYS=30,TRASH_MAX=500,toastT=null;
 var KINDS={cx:"Nettoyage du cahier",ev:"Évaluation",ob:"Observation",cr:"Message du carnet",ct:"Séance du cahier",pg:"Leçon du programme",tt:"Séance de l’emploi du temps",students:"Élève",appel:"Appel",cls:"Classe"};
 
 function clone(x){return JSON.parse(JSON.stringify(x));}
@@ -57,6 +57,8 @@ function trashRestore(e){
   var d=e.data,c,L,i;
   if(e.kind==="cls"){
     if(D.classes.some(function(x){return x.id===d.id;}))return"Cette classe existe déjà.";
+    var old=d.id;d=clone(d);d.id=uid();
+    tSave(tLoad().map(function(x){if(x.cid===old&&x.id!==e.id)x.cid=d.id;return x;}));
     D.classes.push(d);D.cur=d.id;dirty[d.id]=Date.now();save();return"";
   }
   c=D.classes.find(function(x){return x.id===e.cid;});
@@ -85,7 +87,7 @@ function undoTrash(id){
   if(!e){toast("Rien à rétablir.");return;}
   m=trashRestore(e);
   if(m){toast(m);return;}
-  tSave(a.filter(function(x){return x.id!==id;}));
+  tSave(tLoad().filter(function(x){return x.id!==id;}));
   var y=window.scrollY;render();window.scrollTo(0,y);
   toast("« "+e.label+" » rétabli(e)");
 }
@@ -98,7 +100,7 @@ function ago(ts){
   var j=Math.round(h/24);return"il y a "+j+" jour"+(j>1?"s":"");
 }
 function trashCard(){
-  var a=tPurge(tLoad()),h='<h3 class="sec-t">Corbeille</h3><div class="card"><h2>Éléments supprimés</h2><p class="sub" style="margin-top:0">Conservés 7 jours sur cet appareil. Rétablissez une classe, une évaluation, un appel ou un élève supprimé par erreur.</p>';
+  var a=tPurge(tLoad()),h='<h3 class="sec-t">Corbeille</h3><div class="card"><h2>Éléments supprimés</h2><p class="sub" style="margin-top:0">Conservés 30 jours sur cet appareil. Rétablissez une classe, une évaluation, un appel ou un élève supprimé par erreur.</p>';
   if(!a.length)return h+'<p class="sub" style="margin:0">La corbeille est vide.</p></div>';
   a.forEach(function(e){
     var kind=e.kind==="item"?(KINDS[e.data.k]||"Élément"):(KINDS[e.kind]||"Élément"),cn=(D.classes.find(function(x){return x.id===e.cid;})||{}).name;

@@ -19,7 +19,7 @@ function geEsc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){ret
 function geNf(v){return v===null||v===undefined||isNaN(v)?"–":String(Math.round(v*10)/10).replace(".",",");}
 /* Panneau « Qui est concerné ? » (étape 18) : composant commun aux cartes cliquables.
    geWho(boîte).hint(texte) affiche l'invite ; .show({title, color, rows:[{id (facultatif : ouvre la fiche), name, cls, tag}], empty}) affiche le titre avec l'effectif puis une ligne par élève (60 au plus, le reste est compté). Tout est échappé. */
-var GE_WHO_MAX=60;
+var GE_WHO_MAX=60,GE_WHO_SHOW=5;  /* 5 noms visibles, le reste derrière un bouton (v165) */
 function geWho(box){
   return{
     hint:function(t){box.innerHTML='<p class="ge-hint">'+geEsc(t)+'</p>';},
@@ -27,9 +27,17 @@ function geWho(box){
       var r=o.rows||[],n=r.length;
       var h='<h3 class="ge-wh">'+(o.color?'<span class="ge-dot" style="background:'+geEsc(o.color)+'"></span>':'')+geEsc(o.title)+' · '+n+' élève'+(n>1?'s':'')+'</h3>';
       if(!n){box.innerHTML=h+'<p class="ge-hint">'+geEsc(o.empty||'Aucun élève concerné.')+'</p>';return;}
-      h+=r.slice(0,GE_WHO_MAX).map(function(e){return e.id&&typeof EtabFiche!=='undefined'?EtabFiche.row(e.id,e.name,e.cls,e.tag):'<div class="dr"><span><b>'+geEsc(e.name)+'</b><small>'+geEsc(e.cls)+'</small></span><span class="tg">'+geEsc(e.tag)+'</span></div>';}).join('');
-      if(n>GE_WHO_MAX)h+='<p class="ge-hint ge-more">… et '+(n-GE_WHO_MAX)+' autre'+(n-GE_WHO_MAX>1?'s':'')+'.</p>';
+      var rw=r.slice(0,GE_WHO_MAX).map(function(e){return e.id&&typeof EtabFiche!=='undefined'?EtabFiche.row(e.id,e.name,e.cls,e.tag):'<div class="dr"><span><b>'+geEsc(e.name)+'</b><small>'+geEsc(e.cls)+'</small></span><span class="tg">'+geEsc(e.tag)+'</span></div>';});
+      var sh=Math.min(rw.length,GE_WHO_SHOW),hid=rw.length-sh;
+      h+=rw.slice(0,sh).join('');
+      if(hid>0)h+='<div class="ge-rest" hidden>'+rw.slice(sh).join('')+'</div><button type="button" class="btn ghost ge-tog" aria-expanded="false">Voir les '+hid+' autre'+(hid>1?'s':'')+'</button>';
+      if(n>GE_WHO_MAX)h+='<p class="ge-hint ge-more">… et '+(n-GE_WHO_MAX)+' autre'+(n-GE_WHO_MAX>1?'s':'')+' non listé'+(n-GE_WHO_MAX>1?'s':'')+'.</p>';
       box.innerHTML=h;
+      var tg=box.querySelector('.ge-tog'),rs=box.querySelector('.ge-rest');
+      if(tg&&rs)tg.addEventListener('click',function(){
+        var open=rs.hidden;rs.hidden=!open;tg.setAttribute('aria-expanded',open?'true':'false');
+        tg.textContent=open?'Masquer':'Voir les '+hid+' autre'+(hid>1?'s':'');
+      });
     }
   };
 }

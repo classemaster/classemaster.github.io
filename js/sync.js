@@ -30,6 +30,8 @@ function loadDirty(){var k=dkey();if(!k)return;try{var a=JSON.parse(kvGet(k)||"[
 
 function hasCls(c){return!!((c.students&&c.students.length)||Object.keys(c.records||{}).length);}
 /* Cahier de textes, programme, carnet et appréciations : rangés dans la colonne « th » (clé « x »), sans changer la base */
+var TOMB={};   /* classes supprimées, d’après le serveur (v161) */
+var SYNC_WAIT=false;   /* vrai tant que les classes en ligne n’ont pas été lues (v160) */
 var XK=["cr","ct","pg","bc","tt","pa","et","ca"];
 function xPack(c){var x={};XK.forEach(function(k){var v=c[k];if(v&&(Array.isArray(v)?v.length:Object.keys(v).length))x[k]=v;});return x;}
 function thRow(c){var o={},b=c.th||{a:3,r:3},k;for(k in b)o[k]=b[k];var x=xPack(c);if(Object.keys(x).length)o.x=x;return o;}
@@ -68,6 +70,7 @@ function adopt(v){
   if(sending[id])return false;
   if(rv[id]&&Date.parse(v.updated_at)===Date.parse(rv[id]))return false;   /* version déjà connue (écho de notre envoi) */
   n=fromRow(v);
+  if(i<0&&dirty[id])return false;   /* supprimée ici, suppression pas encore envoyée : on ne la reprend pas (v161) */
   if(i>=0&&dirty[id]){
     old=canon(D.classes[i]);
     var k=mergeLocal(i,v),chg;
@@ -132,10 +135,11 @@ function pushNow(){
 }
 
 function finSync(ch){
-  if(typeof recuApply==="function"&&recuApply(true))ch=true;   /* classes reçues du chef : après la reprise des classes en ligne, pour ne pas créer de doublon */
+  var att=SYNC_WAIT;SYNC_WAIT=false;
+  if(typeof recuApply==="function"&&recuApply(true)){ch=true;persistDirty();clearTimeout(timer);timer=setTimeout(pushNow,300);}   /* classes reçues du chef : après la reprise des classes en ligne, pour ne pas créer de doublon */
   if(!D.classes.length){D.classes.push({id:uid(),name:"Ma classe",students:[],records:{},notes:{}});ch=true;}
   if(!D.classes.some(function(c){return c.id===D.cur})){D.cur=D.classes[0].id;ch=true;}
-  if(ch){local();var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();}
+  if(ch||att){local();var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();}
   if(!Object.keys(dirty).length)setSync("Synchronisé entre vos appareils");
 }
 
@@ -147,7 +151,10 @@ var PULL_N=4;
 function pull(first){
   var mine=col;if(!mine||!sb)return;
   var t0=Date.now();
+  /* sans le script classes-supprimees-v161.sql, la requête échoue : on continue comme avant */
+  function lire(){return sb.from("classes_supprimees").select("id").then(function(r){if(col===mine&&!r.error){TOMB={};(r.data||[]).forEach(function(x){TOMB[x.id]=1;});}},function(){});}
   function ko(e){if(col===mine){syncKo(e);retryPull(mine,first);}}
+  lire().then(function(){if(col!==mine)return;
   sb.from("classes").select("id,updated_at").then(function(r){
     if(col!==mine)return;
     if(r.error){ko(r.error);return;}
@@ -163,14 +170,23 @@ function pull(first){
       },ko);
     })(0);
   },ko);
+  });
   function apply(list,rows){
     var ids={},ch=false;
+    /* supprimées ailleurs : on les retire d'ici, avec une copie dans la corbeille */
+    D.classes=D.classes.filter(function(c){
+      if(!TOMB[c.id])return true;
+      if(hasCls(c))trashAdd("cls",c.name,c.id,c);
+      delete dirty[c.id];delete rv[c.id];delete bases[c.id];ch=true;return false;
+    });
+    list=list.filter(function(v){return!TOMB[v.id];});rows=rows.filter(function(v){return!TOMB[v.id];});
     list.forEach(function(v){ids[v.id]=1;});
-    if(!list.length&&first){
+    if(!list.length&&first&&!Object.keys(TOMB).length){
       /* Compte vide en ligne : on envoie ce qui existe sur l’appareil */
       D.classes.forEach(function(c){if(hasCls(c))dirty[c.id]=Date.now();});
       persistDirty();
       if(Object.keys(dirty).length)pushNow();else setSync("Synchronisé entre vos appareils");
+      finSync(false);
       return;
     }
     var keep=[];
@@ -218,7 +234,7 @@ function startSync(){
 }
 
 function stopSync(){
-  sgen++;
+  sgen++;SYNC_WAIT=false;
   if(chan&&sb){try{sb.removeChannel(chan);}catch(e){}}
   chan=null;col=null;dirty={};sending={};pushed={};rv={};bases={};cf={};clearTimeout(timer);clearTimeout(pullT);who="";
 }
@@ -228,6 +244,7 @@ function initSync(){
   loadDirty();loadBases();
   setSync("Enregistrement sur cet appareil uniquement");
   if(!sb)return;
+  SYNC_WAIT=true;
   sb.auth.getSession().then(function(r){
     var s=r.data&&r.data.session;
     if(g!==sgen)return;

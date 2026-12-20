@@ -83,9 +83,11 @@ var Etab=(function(){
     {id:"enseignants",label:"Enseignants",href:"etab-enseignants.html",done:true},
     {id:"matieres",label:"Matières",href:"etab-matieres.html",done:true},
     {id:"programmes",label:"Programmes",href:"etab-programmes.html",done:true},
+    {id:"avancement",label:"Fiches d’avancement",href:"avancement.html",done:true},
     {id:"resultats",label:"Résultats et assiduité",href:"etab-resultats.html",done:true},
     {id:"vie",label:"Vie scolaire",href:"etab-vie.html",done:true},
     {id:"fin",label:"Fin d’année",href:"etab-fin.html",done:true},
+    {id:"rapports",label:"Rapports",href:"etab-rapports.html",done:true},
     {id:"parametres",label:"Paramètres",href:"etab-parametres.html",done:true}
   ];
   function pageOf(id){return PAGES.filter(function(p){return p.id===id;})[0]||null;}
@@ -134,7 +136,7 @@ var Etab=(function(){
   function off(){return typeof EtabOffline!=="undefined"?EtabOffline:null;}
   function readOnly(){var O=off();return!!(O&&(O.used||(O.enabled()&&navigator.onLine===false)));}
   /* Hors ligne, seuls restent actifs les contrôles qui ne font qu'afficher ou exporter sans code secret */
-  var LIBRE='[role="tab"],[data-per],[data-fcl],[data-cls],#thr,#fsel,#rtay,#qs,#back,#jmore,#jless,#xjnl,#ex1,#rfilt select,#rfilt button,[id^="x-"],[id^="rf-"],[data-vue],#koff,[data-all]';
+  var LIBRE='[role="tab"],[data-per],[data-fcl],[data-cls],#thr,#fsel,#rtay,#qs,#back,#jmore,#jless,#xjnl,#ex1,#rfilt select,#rfilt button,[id^="x-"],[id^="rf-"],[data-vue],#koff,[data-all],[data-rp]';
   function lock(v){
     if(!readOnly()||!v||!v.querySelectorAll)return;
     v.querySelectorAll("button,input,select,textarea").forEach(function(x){if(x.matches&&!x.matches(LIBRE)){x.disabled=true;x.title="Indisponible hors ligne";}});

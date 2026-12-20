@@ -115,7 +115,7 @@ document.getElementById("view").addEventListener("click",function(e){
   var a=e.target.closest("[data-stoa]");
   if(a){stoPurge(a.dataset.stoa);return;}
   if(e.target.closest("[data-stot]")){
-    if(!confirm("Vider la corbeille ? Les éléments supprimés ces 7 derniers jours ne pourront plus être rétablis."))return;
+    if(!confirm("Vider la corbeille ? Les éléments supprimés ces 30 derniers jours ne pourront plus être rétablis."))return;
     tSave([]);stoMemo=null;render();
   }
 });

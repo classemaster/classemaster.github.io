@@ -38,13 +38,14 @@ function clIco(n){
 }
 function renderClasse(){
   var c=cl(),st=clsStats(c),i;
+  avProg();
   var ks=Object.keys(c.records).filter(function(k){return dayRate(c,k)}).filter(inRange).sort().reverse();
   var tot={},N=0,A=0,R=0,J=0;
   c.students.forEach(function(s){tot[s.id]={a:0,r:0,j:0,n:0}});
   ks.forEach(function(k){c.students.forEach(function(s){var v=c.records[k][s.id];if(!v)return;var t=tot[s.id];t.n++;N++;if(v==="a"){t.a++;A++;if(gn(c,k,s.id).j===true){t.j++;J++;}}if(v==="r"){t.r++;R++;}});});
   var h='<h1>'+esc(c.name)+'</h1><p class="sub">'+(c.subj?esc(c.subj)+' · ':'')+st.n+' élève'+(st.n>1?'s':'')+(st.n?' · '+(st.done?'appel d’aujourd’hui fait':'appel d’aujourd’hui à faire'):'')+'</p>';
   h+='<div class="cl-act"><button class="btn cl-main" data-go="'+(st.n?'appel':'eleves')+'">'+clIco(st.n?'appel':'eleves')+'<span>'+(!st.n?'Ajouter des élèves':st.done?'Modifier l’appel':'Faire l’appel')+'</span></button>'+
-    [["notes","Notes"],["cahier","Cahier de textes"]].map(function(x){return'<button class="cl-tile" data-go="'+x[0]+'">'+clIco(x[0])+'<span>'+x[1]+'</span></button>';}).join("")+'<div class="cl-more">'+[["eleves","Gérer la classe"],["carnet","Carnet"],["suivi","Élèves à suivre"],["hist","Bilan détaillé"]].map(function(x){return'<button class="cl-chip" data-go="'+x[0]+'">'+clIco(x[0])+'<span>'+x[1]+'</span></button>';}).join("")+'</div></div>';
+    [["notes","Notes"],["cahier","Cahier de textes"]].map(function(x){return'<button class="cl-tile" data-go="'+x[0]+'">'+clIco(x[0])+'<span>'+x[1]+'</span></button>';}).join("")+'<div class="cl-more">'+[["eleves","Gérer la classe"],["carnet","Carnet"],["suivi","Élèves à suivre"],["hist","Bilan détaillé"]].map(function(x){return'<button class="cl-chip" data-go="'+x[0]+'">'+clIco(x[0])+'<span>'+x[1]+'</span></button>';}).join("")+'<a class="cl-chip" style="text-decoration:none" href="avancement.html?c='+encodeURIComponent(c.id)+'">'+clIco("cahier")+'<span>Fiche d’état d’avancement</span></a></div></div>';
   h+=filterUI();
   if(!st.n)return h+'<div class="empty">Cette classe n’a pas encore d’élèves.</div>';
   h+='<div class="cl-t"><div><b style="color:var(--p)">'+fr(rate({n:N,a:A}))+'</b><span>Présence</span></div><div><b>'+ks.length+'</b><span>Appel'+(ks.length>1?'s':'')+'</span></div><div><b>'+st.n+'</b><span>Élève'+(st.n>1?'s':'')+'</span></div></div>';
@@ -72,7 +73,8 @@ function renderHome(){
   var h='<div class="hm"><section class="hm-hero"><div class="hm-top"><div><div class="hm-date">'+esc(fmt(t,true))+'</div><h1 class="hm-hi">'+esc(hi)+'</h1><div class="hm-cl">'+esc(c.name)+(c.subj?" · "+esc(c.subj):"")+'</div></div><div class="hm-ring" role="img" aria-label="Présence aujourd’hui : '+(pct===null?"appel non fait":pct+" %")+'">'+ring+'</div></div>'+
   '<div class="hm-st">'+(!st.n?"Aucun élève dans cette classe pour le moment.":st.done?st.cn.p+" présent(s) · "+st.cn.a+" absent(s) · "+st.cn.r+" retard(s)":"L’appel d’aujourd’hui n’est pas encore fait.")+'</div>'+
   '<button class="hm-cta" data-go="'+(st.n?"appel":"eleves")+'">'+(!st.n?"Ajouter des élèves":st.done?"Modifier l’appel":"Faire l’appel")+'</button></section>';
-  h+=(typeof recuCard==="function"?recuCard():"")+(typeof rentreeCard==="function"?rentreeCard():"")+homeToday();
+  h+=(typeof recuCard==="function"?recuCard():"")+(typeof dupCard==="function"?dupCard():"")+(typeof recuRefresh==="function"?recuRefresh():"")+(typeof rentreeCard==="function"?rentreeCard():"")+homeToday();
+  avProg();
   // semaine
   var d0=new Date(),dw=(d0.getDay()+6)%7,wk="",L=["L","M","M","J","V"];
   for(i=0;i<5;i++){
@@ -99,4 +101,19 @@ function renderHome(){
   liveCls().forEach(function(x){x.students.forEach(function(s){var tx=alertTxt(x,cnt(x,s.id,ks));if(tx)al.push([x,s,tx]);});});
   h+='<section class="hm-card"><h2 class="hm-h">À surveiller</h2>'+(al.length?al.slice(0,5).map(function(a){return'<button class="hist" data-sf="'+a[0].id+"|"+a[1].id+'"><span>'+esc(a[1].name)+' <small>'+esc(a[0].name)+'</small></span><span>⚠ '+esc(a[2])+'</span></button>';}).join("")+(al.length>5?'<p class="sub" style="margin:0">+ '+(al.length-5)+' autre(s)</p>':""):'<p class="sub" style="margin:0">Rien à signaler sur les 30 derniers jours.</p>')+'</section>';
   return h+'<button class="lnk" data-go="suivi" style="justify-self:center">Élèves à suivre : détail de la classe</button><button class="lnk" data-go="part" style="justify-self:center">Importer ou sauvegarder mes données</button><button class="lnk" data-go="aide" style="justify-self:center">Besoin d’aide ?</button></div>';
+}
+
+/* Résumé du programme de chaque classe, pour les fiches d'avancement (v158) */
+function avProg(){
+  try{
+    localStorage.setItem("cm-fiches-prog",JSON.stringify(D.classes.map(function(c){
+      var m={};
+      pgList(c).forEach(function(l){
+        var i=CX_MOIS.indexOf(l.m);if(i<0)return;
+        var r=m[i]||(m[i]={p:0,v:0,t:""});r.p++;
+        if(pgDone(c,l)){r.v++;r.t=l.t;}
+      });
+      return{id:c.id,n:c.name,s:c.subj||"",m:m};
+    })));
+  }catch(e){}
 }

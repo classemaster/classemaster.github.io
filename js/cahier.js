@@ -81,7 +81,7 @@ function cxSeances(c,P,S){
   });
   return h;
 }
-/* Nettoyage du cahier : par mois, ou en entier. Une seule entrée dans la corbeille (7 jours) permet de tout rétablir.
+/* Nettoyage du cahier : par mois, ou en entier. Une seule entrée dans la corbeille (30 jours) permet de tout rétablir.
    Clés : "s|AAAA-MM" séances d'un mois · "p|MM" leçons prévues un mois ("p|" = sans mois) · "all-s" toutes les séances · "all-p" tout le programme · "all" tout. */
 var cxConf="";   /* clé en attente de confirmation (le bouton de confirmation s'affiche à sa place) */
 function cxSel(c,key){
@@ -111,7 +111,7 @@ function cxApply(c,key){
 }
 function cxMsg(key,n){
   var a=String(key).split("|");
-  var tail=" Vous pourrez annuler juste après, ou depuis la corbeille (7 jours).";
+  var tail=" Vous pourrez annuler juste après, ou depuis la corbeille (30 jours).";
   if(a[0]==="s")return"Effacer "+(n.S.length>1?"les "+n.S.length+" séances":"la séance")+" de "+cxLabel(key).slice(11)+" ? Les leçons du programme restent."+tail;
   if(a[0]==="p")return"Retirer "+(n.P.length>1?"les "+n.P.length+" leçons":"la leçon")+" "+(a[1]?"prévue"+(n.P.length>1?"s":"")+" en "+CX_NOM[a[1]]:"sans mois")+" du programme ? Les séances déjà écrites restent."+tail;
   if(key==="all-s")return"Effacer les "+n.S.length+" séances du cahier ? Le programme reste."+tail;

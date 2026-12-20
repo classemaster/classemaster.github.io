@@ -132,7 +132,7 @@ function pgeRetirees(c){
   });
   return r;
 }
-/* Retire ces leçons du cahier ; rend { id de corbeille, n }. Même corbeille que le nettoyage du cahier : annulable 7 jours. */
+/* Retire ces leçons du cahier ; rend { id de corbeille, n }. Même corbeille que le nettoyage du cahier : annulable 30 jours. */
 function pgeRetire(c,L){
   var ids=Object.create(null);L.forEach(function(l){ids[l.id]=1;});
   var order=pgList(c).map(function(l){return l.id;}),P=pgList(c).filter(function(l){return ids[l.id];});
@@ -244,7 +244,7 @@ function pgeClicRetire(){
   var c=cl();if(PGE.st!=="ok"||PGE.copie||isArch(c))return;
   var A=pgeRetirees(c).aRetirer;if(!A.length)return;
   var liste=A.slice(0,5).map(function(l){return"« "+l.t+" »";}).join(", ")+(A.length>5?" et "+(A.length-5)+" autre"+(A.length-5>1?"s":""):"");
-  if(!confirm("Retirer "+(A.length>1?"ces "+A.length+" leçons":"cette leçon")+" du cahier de "+c.name+" ? "+liste+". Les leçons que vous avez écrites ou dont vous avez changé le titre, et celles déjà faites, restent. Vous pourrez annuler juste après, ou depuis la corbeille (7 jours)."))return;
+  if(!confirm("Retirer "+(A.length>1?"ces "+A.length+" leçons":"cette leçon")+" du cahier de "+c.name+" ? "+liste+". Les leçons que vous avez écrites ou dont vous avez changé le titre, et celles déjà faites, restent. Vous pourrez annuler juste après, ou depuis la corbeille (30 jours)."))return;
   var r=pgeRetire(c,A);if(!r)return;
   toast(r.n+" leçon"+(r.n>1?"s retirées":" retirée")+" du cahier de "+c.name+".","Annuler",function(){undoTrash(r.id);});
 }
